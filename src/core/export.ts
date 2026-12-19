@@ -57,21 +57,34 @@ export async function exportWallpaper(options: ExportOptions): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = options.width;
   canvas.height = options.height;
-  const context = canvas.getContext("2d", { alpha: options.format !== "jpeg" });
-  if (!context) throw new Error("Your browser could not create an export canvas.");
-  renderWallpaper(context, options);
-  if (options.includeGuides)
-    renderGuides(context, options.width, options.height, options.safeInsets);
-  const mime = `image/${options.format}`;
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, mime, options.quality),
-  );
-  canvas.width = 1;
-  canvas.height = 1;
-  if (!blob)
+  try {
+    const context = canvas.getContext("2d", { alpha: options.format !== "jpeg" });
+    if (!context) throw new Error("Your browser could not create an export canvas.");
+    renderWallpaper(context, options);
+    if (options.includeGuides)
+      renderGuides(context, options.width, options.height, options.safeInsets);
+    return await encodeCanvas(canvas, options.format, options.quality);
+  } finally {
+    canvas.width = 1;
+    canvas.height = 1;
+  }
+}
+
+export async function encodeCanvas(
+  canvas: HTMLCanvasElement,
+  format: ExportFormat,
+  quality: number,
+): Promise<Blob> {
+  const mime = `image/${format}`;
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
+  // Some browsers return a PNG when the requested encoder is unavailable.
+  if (!blob || !blob.size || blob.type !== mime) {
     throw new Error(
-      `Your browser could not export ${options.format.toUpperCase()}. Try PNG instead.`,
+      format === "png"
+        ? "The wallpaper could not be exported."
+        : "This browser could not export the selected format. Choose PNG and try again.",
     );
+  }
   return blob;
 }
 

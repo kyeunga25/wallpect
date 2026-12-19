@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   downloadBlob,
+  encodeCanvas,
   ensureFilenameExtension,
   extensionForFormat,
   generateFilename,
@@ -40,5 +41,26 @@ describe("export naming", () => {
     vi.runAllTimers();
     expect(revokeObjectUrl).toHaveBeenCalledWith("blob:wallpect-test");
     vi.useRealTimers();
+  });
+});
+
+describe("canvas encoding", () => {
+  it.each(["webp", "jpeg"] as const)("rejects PNG fallback for %s", async (format) => {
+    const canvas = document.createElement("canvas");
+    vi.spyOn(canvas, "toBlob").mockImplementation((callback) =>
+      callback(new Blob(["png"], { type: "image/png" })),
+    );
+    await expect(encodeCanvas(canvas, format, 0.92)).rejects.toThrow(/PNG/);
+  });
+  it("rejects an empty encoding result", async () => {
+    const canvas = document.createElement("canvas");
+    vi.spyOn(canvas, "toBlob").mockImplementation((callback) => callback(null));
+    await expect(encodeCanvas(canvas, "png", 1)).rejects.toThrow(/exported/);
+  });
+  it.each(["webp", "jpeg", "png"] as const)("keeps a valid %s encoding", async (format) => {
+    const canvas = document.createElement("canvas");
+    const blob = new Blob(["data"], { type: "image/" + format });
+    vi.spyOn(canvas, "toBlob").mockImplementation((callback) => callback(blob));
+    await expect(encodeCanvas(canvas, format, 0.9)).resolves.toBe(blob);
   });
 });

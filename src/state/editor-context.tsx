@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useMemo,
   useReducer,
   useRef,
@@ -88,12 +89,20 @@ const EditorContext = createContext<EditorContextValue | null>(null);
 const validDeviceIds = new Set(deviceProfiles.map((profile) => profile.id));
 const knownDeviceIds = getKnownDeviceProfileIds();
 
+// Resolve the storage getter inside the preference helpers' try blocks.
+// In restricted contexts even reading window.localStorage can throw.
+const deviceStorage = {
+  getItem: (key: string) => window.localStorage.getItem(key),
+  setItem: (key: string, value: string) => window.localStorage.setItem(key, value),
+  removeItem: (key: string) => window.localStorage.removeItem(key),
+};
+
 function loadCanonicalRecentDeviceIds() {
-  const loaded = loadRecentDeviceIds(localStorage, knownDeviceIds);
+  const loaded = loadRecentDeviceIds(deviceStorage, knownDeviceIds);
   const canonical = loaded
     .map(normalizeDeviceProfileId)
     .filter((id, index, values) => validDeviceIds.has(id) && values.indexOf(id) === index);
-  return saveRecentDeviceIds(localStorage, canonical, validDeviceIds);
+  return saveRecentDeviceIds(deviceStorage, canonical, validDeviceIds);
 }
 
 function transformKey(deviceId: string, orientation: Orientation) {
@@ -115,7 +124,8 @@ export function EditorProvider({ children }: { children: ReactNode }) {
   const profile = useMemo(() => getDeviceProfile(deviceId), [deviceId]);
   const [orientation, setOrientationState] = useState<Orientation>(profile.display.orientation);
   const [image, setImageState] = useState<ImageAsset | null>(null);
-  const imageRef = useRef<ImageAsset | null>(null);
+  // Undefined means initial load. Null means the user explicitly removed the image.
+  const imageRef = useRef<ImageAsset | null | undefined>(undefined);
   const [transformHistories, dispatchTransformHistory] = useReducer(
     transformHistoryReducer,
     {} as TransformHistoryState,
@@ -132,7 +142,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
   const [announcement, setAnnouncement] = useState("");
   const [recentDeviceIds, setRecentDeviceIds] = useState<string[]>(loadCanonicalRecentDeviceIds);
   const setImage = useCallback((nextImage: ImageAsset | null) => {
-    const replacing = imageRef.current !== null;
+    const replacing = Boolean(imageRef.current);
     setShowOriginalCompositionState(false);
     if (replacing) {
       activeTransformEditRef.current = null;
@@ -162,21 +172,25 @@ export function EditorProvider({ children }: { children: ReactNode }) {
     includeGuides: false,
   }));
 
+  const announceSampleFailure = useEffectEvent(() => {
+    setAnnouncement(
+      t("The sample image could not be loaded. Upload your own PNG, JPEG, or WebP image."),
+    );
+  });
+
   useEffect(() => {
     let active = true;
     decodeBundledImage("/assets/sample-aurora-wallpaper.png")
       .then((asset) => {
-        if (active && !imageRef.current) setImage(asset);
+        if (active && imageRef.current === undefined) setImage(asset);
       })
-      .catch(() =>
-        setAnnouncement(
-          t("The sample image could not be loaded. Upload your own PNG, JPEG, or WebP image."),
-        ),
-      );
+      .catch(() => {
+        if (active && imageRef.current === undefined) announceSampleFailure();
+      });
     return () => {
       active = false;
     };
-  }, [setImage, t]);
+  }, [setImage]);
 
   useEffect(() => {
     return () => {
@@ -292,7 +306,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       setAnnouncement(t("{model} selected.", { model: next.model }));
       setRecentDeviceIds((current) => {
         const updated = [next.id, ...current.filter((item) => item !== next.id)].slice(0, 4);
-        return saveRecentDeviceIds(localStorage, updated, validDeviceIds);
+        return saveRecentDeviceIds(deviceStorage, updated, validDeviceIds);
       });
     },
     [commitTransformEdit, t],
