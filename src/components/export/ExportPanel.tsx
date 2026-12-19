@@ -70,6 +70,8 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
     imageEnlargement === null ? null : formatImageEnlargement(imageEnlargement);
 
   function setFormat(format: ExportFormat) {
+    setResult("");
+    if (state !== "working") setState("idle");
     setExportSettings((current) => ({
       ...current,
       format,

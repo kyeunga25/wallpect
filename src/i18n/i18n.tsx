@@ -299,6 +299,8 @@ const zhHant: Record<string, string> = {
   "Preparing…": "準備中…",
   "Download wallpaper": "下載桌布",
   "The wallpaper could not be exported.": "無法匯出桌布。",
+  "This browser could not export the selected format. Choose PNG and try again.":
+    "此瀏覽器無法匯出所選格式。請改選 PNG 再試一次。",
   "{filename} exported at {width} × {height} ({size}).":
     "已匯出 {filename}，尺寸為 {width} × {height}（{size}）。",
   "After downloading, choose it in System Settings → Wallpaper.":
@@ -789,6 +791,8 @@ const zhHans: Record<string, string> = {
   "Preparing…": "准备中…",
   "Download wallpaper": "下载壁纸",
   "The wallpaper could not be exported.": "无法导出壁纸。",
+  "This browser could not export the selected format. Choose PNG and try again.":
+    "此浏览器无法导出所选格式。请改选 PNG 重试。",
   "{filename} exported at {width} × {height} ({size}).":
     "已导出 {filename}，尺寸为 {width} × {height}（{size}）。",
   "Fit every pixel with confidence.": "放心掌握每一个像素。",

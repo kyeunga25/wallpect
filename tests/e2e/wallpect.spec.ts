@@ -855,3 +855,56 @@ test("@browser-matrix loads the editor, sample image, and device canvas", async 
   }));
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width);
 });
+
+test("@desktop denied storage and language changes preserve an empty workspace", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Denied", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "移除圖片" }).first().click();
+  const sampleRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("sample-aurora-wallpaper.png")) sampleRequests.push(request.url());
+  });
+  await page.getByRole("combobox", { name: "語言" }).selectOption("en");
+  await expect(page.getByRole("button", { name: "Browse files" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download wallpaper" }).first()).toBeDisabled();
+  expect(sampleRequests).toEqual([]);
+});
+
+test("@mobile rejects a PNG fallback for WebP and allows explicit PNG recovery", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const encode = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
+      encode.call(this, callback, type === "image/webp" ? "image/png" : type, quality);
+    };
+  });
+  await page.goto("/");
+  await page.locator(".mobile-tabs").getByRole("button", { name: "匯出", exact: true }).click();
+  const panel = page.locator(".mobile-panel");
+  const formats = panel.getByRole("group", { name: "匯出格式" });
+  const download = panel.getByRole("button", { name: "下載桌布" });
+  const received: Download[] = [];
+  page.on("download", (file) => received.push(file));
+  await formats.getByRole("button", { name: "WebP" }).click();
+  await download.click();
+  await expect(panel.locator(".export-result.error")).toContainText("PNG");
+  expect(received).toHaveLength(0);
+  await formats.getByRole("button", { name: "PNG" }).click();
+  const pending = page.waitForEvent("download");
+  await download.click();
+  const file = await pending;
+  expect(file.suggestedFilename()).toMatch(/\.png$/i);
+  expect(imageDimensions(await downloadedBytes(file), "png")).toEqual({
+    width: 1179,
+    height: 2556,
+  });
+});
