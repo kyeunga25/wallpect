@@ -17,56 +17,45 @@
 
 Wallpect helps you compose an image for a selected Apple device, inspect likely system obstructions, and export it at the profile's exact pixel dimensions. The production app is deployed on Cloudflare Workers using the assets-only Static Assets mode. Image decoding, editing, preview, and export all happen inside your browser—there is no image upload endpoint, account, database, or third-party image analysis.
 
+Open **About** to check the running version. See the [v0.5.0 release notes](CHANGELOG.md#050---2026-12-23) for layout, device, and export changes.
+
 ## What you can do
 
-| Inspect                                                                         | Compose                                                                          | Export                                                                           |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Check aspect ratio, cutouts, Safe Area, Lock Screen, menu bar, and Dock guides. | Drag, zoom, pan, rotate, fill, fit, or extend an image against a device preview. | Download PNG, JPEG, or WebP at the selected profile's physical pixel dimensions. |
-
-### Highlights
-
-- 47 distinct canvas configurations: 19 iPhone, 11 iPad, and 17 Mac/Apple-display configurations covering 191 named models from 2007–2026
-- Devices with the same wallpaper canvas and obstruction geometry share one option; one search spans iPhone, iPad, and Mac model names, years, diagonals, and resolutions
-- The desktop device browser stays compact after selection so composition controls remain in reach; the mobile device tab keeps the complete searchable catalogue visible
-- Local PNG, JPEG, and WebP decoding, limited to 30 MB, 12,000 px on the longest edge, and 72 megapixels
-- The bundled demo is synthetic project artwork with its content-authenticity provenance preserved; it contains no Apple product asset or user image
-- The image card shows the active local thumbnail; replacing an image clears old composition histories for every device and orientation so a previous image's position is not reused accidentally
-- Portrait and landscape compositions stored independently for each device
-- Per-device/orientation undo and redo with grouped gestures, keyboard shortcuts, and one-pixel position nudging
-- First-screen quick positioning to center an image or move it by 10% of the active canvas without entering X/Y values
-- Contextual **Content position** controls expose useful left/centre/right or top/middle/bottom alignments when the image has room to move, bringing people, logos, or text into view without repeated dragging; every alignment remains undoable
-- A live-value **Precise controls** disclosure keeps exact X/Y, one-pixel nudging, and rotation available without crowding the everyday adjustment flow
-- Zoom, rotation, and export-quality tracks fill to the actual current value and expose the same value with its unit to assistive technology
-- One-tap original-composition comparison without replacing edited values or export output
-- Distraction-free focus preview that temporarily hides editing panels without changing the composition
-- One-tap portrait/landscape switching directly on the preview, including while Adjust or focus preview remains active
-- Mode-specific guide switches automatically open the matching Lock Screen/Desktop or Safe area preview so every change is immediately visible; the composition grid and device cutout remain mode-independent
-- A mobile “More controls / More preview” switch for balancing long editing panels against the live preview, including compact 320 px-wide screens
-- Mobile opens directly on Adjust and returns there after a local image or device is selected, avoiding repeated switches between a long catalogue and composition controls
-- First-in-panel plain-language crop and source-pixel enlargement feedback on desktop and mobile, with undoable **Show whole image** and content-position actions for either preserving the whole source or choosing which part to show; solid, transparent, and blurred-extension choices remain nearby for uncovered areas
-- Exact output and the primary download remain in the first desktop viewport at common MacBook heights; format, filename, and guide controls remain available under Export options
-- Solid, transparent, or blurred-extension backgrounds
-- Shared transform and Canvas rendering calculations for preview and export
-- Responsive desktop and mobile workspaces
-- Traditional Chinese by default, with Simplified Chinese and English options
-- Offline app-shell caching after the first production visit
-- Explicit accuracy levels for published, derived, and estimated device data
+| Inspect                                                                         | Compose                                                                          | Export                                                                    |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Check aspect ratio, cutouts, Safe Area, Lock Screen, menu bar, and Dock guides. | Drag, zoom, pan, rotate, fill, fit, or extend an image against a device preview. | Download PNG or JPEG at the selected profile's physical pixel dimensions. |
 
 ## Try it
 
-1. Open [wallpect.k-y.cc](https://wallpect.k-y.cc).
-2. Use the bundled sample or choose an image from your device. The image-card thumbnail confirms what is being edited. Choosing another image starts a fresh composition instead of reusing the previous image's offsets or undo history.
-3. Select a device profile and orientation. On desktop, use **Change** to reopen the full device browser whenever needed. Mobile returns to **Adjust** after an image or device is selected; use the rotate action on the preview to switch orientation without leaving the current editing view.
-4. Check the current crop and estimated enlargement at the start of **Adjust**. If important content is heavily cropped, use **Show whole image** for an undoable automatic fit or **Content position** to reveal the source's left/centre/right or top/middle/bottom without repeated dragging. Both use dimensions and shared rendering geometry only; they do not analyse the image. Choose the nearby solid, transparent, or blurred-extension background for uncovered areas. Use **Quick position** to center the image or move it in 10% steps when composing manually. Open **Precise controls** for exact X/Y values, one-pixel nudging, and rotation; its summary keeps the current values visible while folded. Drag and undo/redo remain directly available. On mobile, use **More controls** when a long panel needs space, compare the original framing, or enter focus preview as needed.
-5. In **Overlays**, change Safe area, lock-screen, menu-bar, or Dock guides directly; Wallpect opens the matching preview mode so you can see the result immediately. The composition grid and device cutout stay in the current mode.
-6. Use **Download wallpaper** below the exact output to keep the current format. Open **Export options** first when you need JPEG, WebP, a custom filename, or exported guides.
+1. **Pick an image.** Start with the demo, choose a file, or drop an image on the workspace. Replacing the image resets all compositions and undo histories. If decoding fails, the current edit stays intact.
+2. **Select a screen.** Use **Change** or the mobile **Device** tab to search by model, year, diagonal, or resolution. Choose a screen and orientation. Mobile returns to **Adjust** after selection.
+3. **Compare layouts.** Open **Layout assistant** to see three previews. You can also type “avoid the clock” and press **Suggest**. Confirm with **Apply** to make a change. Applying a layout or tapping **Fill** or **Fit** directly resets position, zoom, and rotation. Undo restores the previous composition in one step.
+4. **Check obstructions.** Drag the image, scroll or pinch to zoom, and inspect the Lock Screen and Safe area. Check the crop, background coverage, and enlargement. Open **Precise controls** for fine adjustments.
+5. **Download.** Check the dimensions and select **Download wallpaper**. On mobile, tap **Download** first to open the export panel. PNG preserves transparency. JPEG fills transparent areas with white. Guides are off by default in exports.
+
+| Goal                               | Layout     | What to check                                                                    |
+| ---------------------------------- | ---------- | -------------------------------------------------------------------------------- |
+| Cover the screen                   | Fill       | Edges may be cropped. Drag to adjust.                                            |
+| Keep the entire image              | Fit        | Set a solid, transparent, or blurred background for gaps.                        |
+| Avoid the clock, menu bar, or Dock | Leave room | The image is scaled and positioned using estimated guides. Check on your device. |
+
+### Devices and features
+
+- 52 canvas configurations across 23 iPhone, 12 iPad, and 17 Mac/Apple-display options. The 199 model and screen entries count the two iPhone Duo displays separately.
+- Import PNG, JPEG, or WebP directly in the browser. Limits are 30 MB, 12,000 px on the longest edge, and 72 megapixels.
+- Each device and orientation has independent undo and redo history. Use quick positioning, content alignment, one-pixel adjustments, original comparison, and focus preview. Preview and export share rendering calculations.
+- Traditional Chinese by default, with Simplified Chinese and English available. Reopen the production build offline once the initial load and offline cache installation finish.
+
+### Local processing and privacy
+
+The assistant matches Chinese and English keywords in the browser when you press **Suggest** or Enter. You can select any of the three layouts directly, even if the text does not match. Closing the assistant discards the request. No image analysis is performed.
 
 Your image and its thumbnail stay in browser memory and are released when the image is replaced or removed, the page is refreshed, or the page is closed. The enlargement estimate is calculated only from image dimensions, the selected canvas, and the shared rendering geometry; it does not inspect or transmit image pixels. Only the selected locale (`wallpect:locale:v1`) and up to four recent device identifiers (`wallpect:recent-devices:v1`) are saved in versioned `localStorage`. Normal requests for public site files still pass through Cloudflare, but they do not contain your selected image bytes.
 
 The website provides directly accessible Traditional Chinese and English privacy, terms, disclaimer, and data-source notices. Maintenance and third-party source/API rules are documented in the [Terms, Privacy, and Data Policy](docs/LEGAL_PRIVACY_AND_DATA_POLICY.md).
 
 <p align="center">
-  <img src="docs/screenshots/wallpect-mobile.png" width="320" alt="Wallpect mobile workspace showing the device selector and wallpaper preview">
+  <img src="docs/screenshots/wallpect-mobile.png" width="320" alt="Wallpect mobile workspace showing the wallpaper preview and adjustment controls">
 </p>
 
 ## Accuracy, by design
@@ -75,7 +64,7 @@ Wallpect separates published display facts from geometry that must be measured o
 
 - The selected profile defines the export pixel dimensions and aspect ratio.
 - Device frames and system overlays are composition guides, not official Apple renderings.
-- Profiles declare an accuracy level; the initial data set is intentionally marked `high`, not `verified`, because much of the obstruction geometry is derived.
+- Check accuracy in Device information. Safe areas and cutouts may be derived or estimated even when display resolutions are published.
 - iOS, iPadOS, and macOS may still apply system-level zoom, extension, depth, or fill behavior.
 
 See the [accuracy policy](docs/ACCURACY_POLICY.md) for the complete definition and reporting requirements.
@@ -92,7 +81,7 @@ See the [accuracy policy](docs/ACCURACY_POLICY.md) for the complete definition a
 | Quality               | ESLint, Prettier, Vitest, Testing Library, and Playwright | Static checks and unit, integration, and browser testing       |
 | Automation            | GitHub Actions and Cloudflare Workers Builds              | Read-only CI checks plus branch previews and production builds |
 
-The current deployment has no SSR, Worker request handler, runtime API, authentication, analytics, database, object-storage binding, or runtime AI model. Exact dependency versions are locked in [`package-lock.json`](package-lock.json), while [`package.json`](package.json) is the readable source of truth for scripts and direct dependencies.
+The current deployment has no SSR, Worker request handler, runtime API, authentication, analytics, database, object-storage binding, or bundled AI model. Exact dependency versions are locked in [`package-lock.json`](package-lock.json), while [`package.json`](package.json) is the readable source of truth for scripts and direct dependencies.
 
 ## Local development
 
@@ -113,10 +102,11 @@ npm run format:check
 npm run worker:check
 ```
 
-The Playwright suite builds the app and starts a production-mode local preview on port `4174`. It covers Chromium, WebKit, Microsoft Edge, and Firefox:
+Playwright builds the app and starts a local production preview on port `4174`. Firefox, Chromium, WebKit, and an installed Edge run the same desktop suite. Compact Firefox and emulated Chromium and WebKit phones also run the mobile suite.
 
 ```bash
 npm run test:e2e
+npm run test:e2e -- --project=firefox --project=firefox-compact
 ```
 
 Set `PLAYWRIGHT_BASE_URL` to run the same browser matrix against a deployed Workers preview or the production app.

@@ -69,6 +69,7 @@ export function OverlayPanel() {
   };
   return (
     <PanelSection
+      className="overlays-section"
       title={t("Overlays")}
       action={
         <label className="master-toggle">
@@ -85,21 +86,28 @@ export function OverlayPanel() {
       }
     >
       <div className={`overlay-list ${overlays.enabled ? "" : "is-disabled"}`}>
-        {visibleItems.map(([key, label, description, Icon]) => (
-          <div className="overlay-item" key={key}>
-            <Icon />
-            <Toggle
-              checked={overlays[key]}
-              onChange={(checked) => changeOverlay(key, checked)}
-              label={t(label)}
-              description={t(description)}
-            />
-          </div>
-        ))}
+        {visibleItems
+          .filter(([key]) => {
+            if (key === "cutout") return profile.cutout.type !== "none";
+            if (key === "homeIndicator" || key === "bottomActions") return !!profile.overlays[key];
+            return true;
+          })
+          .map(([key, label, description, Icon]) => (
+            <div className="overlay-item" key={key}>
+              <Icon />
+              <Toggle
+                disabled={!overlays.enabled}
+                checked={overlays[key]}
+                onChange={(checked) => changeOverlay(key, checked)}
+                label={t(label)}
+                description={t(description)}
+              />
+            </div>
+          ))}
       </div>
       <p className="control-help">
         {t(
-          "Guide changes open the matching preview mode so the result is visible. They affect preview only unless “Export preview with guides” is enabled.",
+          "Guides switch to the relevant preview. Only the safe-area outline can be included in a download.",
         )}
       </p>
     </PanelSection>

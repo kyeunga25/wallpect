@@ -52,6 +52,7 @@ export function DeviceSelector({ collapsible = false }: { collapsible?: boolean 
   const {
     profiles,
     profile,
+    orientedDevice,
     deviceId,
     setDeviceId,
     orientation,
@@ -107,6 +108,10 @@ export function DeviceSelector({ collapsible = false }: { collapsible?: boolean 
     list.scrollTop = Math.max(0, selectedTopWithinList - 4);
   }, [browserOpen, deviceId, filtered.length, group, isSearching]);
 
+  useLayoutEffect(() => {
+    if (isSearching && listRef.current) listRef.current.scrollTop = 0;
+  }, [isSearching, query]);
+
   const selectDevice = (item: DeviceProfile) => {
     setBrowseContext({ deviceId: item.id, group: groupForProfile(item) });
     setDeviceId(item.id);
@@ -132,9 +137,9 @@ export function DeviceSelector({ collapsible = false }: { collapsible?: boolean 
         </span>
         <span>
           <small>{t("Current device")}</small>
-          <strong>{profile.model}</strong>
+          <strong>{t(profile.model)}</strong>
           <em>
-            {profile.display.physicalWidthPx} × {profile.display.physicalHeightPx} px
+            {orientedDevice.outputWidth} × {orientedDevice.outputHeight} px
           </em>
         </span>
         <span className="current-device-action">
@@ -193,7 +198,7 @@ export function DeviceSelector({ collapsible = false }: { collapsible?: boolean 
                 aria-pressed={item.id === deviceId}
                 onClick={() => selectDevice(item)}
               >
-                {item.model.replace(/\s*\([^)]*\)$/, "")}
+                {t(item.model)}
               </button>
             ))}
           </div>
@@ -211,49 +216,52 @@ export function DeviceSelector({ collapsible = false }: { collapsible?: boolean 
           className="device-list"
           aria-label={isSearching ? t("All device models") : t("{group} models", { group })}
         >
-          {filtered.map((item) => {
-            const releaseYears = getDeviceReleaseYearLabel(item);
-            const itemGroup = groupForProfile(item);
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-label={t("{model}, {year}, {width} by {height}", {
-                    model: item.model,
-                    year: releaseYears,
-                    width: item.display.physicalWidthPx,
-                    height: item.display.physicalHeightPx,
-                  })}
-                  aria-pressed={item.id === deviceId}
-                  className={item.id === deviceId ? "device-option is-selected" : "device-option"}
-                  onClick={() => selectDevice(item)}
-                >
-                  <span className="device-icon">
-                    <DeviceGlyph group={itemGroup} />
-                  </span>
-                  <span>
-                    <strong>{item.model}</strong>
-                    <small>
-                      {isSearching ? `${groupLabel(itemGroup)} · ` : ""}
-                      {releaseYears}
-                      {item.compatibleModels.length > 1
-                        ? ` · ${t("{count} models", { count: item.compatibleModels.length })}`
-                        : ""}
-                      {` · ${getDeviceDiagonalLabel(item)} · `}
-                      {item.display.physicalWidthPx} × {item.display.physicalHeightPx}
-                    </small>
-                  </span>
-                  {item.id === deviceId ? (
-                    <Check className="selected-check" aria-hidden="true" />
-                  ) : (
-                    <em className={`accuracy-badge ${item.metadata.accuracy}`}>
-                      {t(item.metadata.accuracy[0].toUpperCase() + item.metadata.accuracy.slice(1))}
-                    </em>
-                  )}
-                </button>
-              </li>
-            );
-          })}
+          {browserOpen &&
+            filtered.map((item) => {
+              const releaseYears = getDeviceReleaseYearLabel(item);
+              const itemGroup = groupForProfile(item);
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-label={t("{model}, {year}, {width} by {height}", {
+                      model: t(item.model),
+                      year: releaseYears,
+                      width: item.display.physicalWidthPx,
+                      height: item.display.physicalHeightPx,
+                    })}
+                    aria-pressed={item.id === deviceId}
+                    className={item.id === deviceId ? "device-option is-selected" : "device-option"}
+                    onClick={() => selectDevice(item)}
+                  >
+                    <span className="device-icon">
+                      <DeviceGlyph group={itemGroup} />
+                    </span>
+                    <span>
+                      <strong>{t(item.model)}</strong>
+                      <small>
+                        {isSearching ? `${groupLabel(itemGroup)} · ` : ""}
+                        {releaseYears}
+                        {item.compatibleModels.length > 1
+                          ? ` · ${t("{count} models", { count: item.compatibleModels.length })}`
+                          : ""}
+                        {` · ${getDeviceDiagonalLabel(item)} · `}
+                        {item.display.physicalWidthPx} × {item.display.physicalHeightPx}
+                      </small>
+                    </span>
+                    {item.id === deviceId ? (
+                      <Check className="selected-check" aria-hidden="true" />
+                    ) : (
+                      <em className={`accuracy-badge ${item.metadata.accuracy}`}>
+                        {t(
+                          item.metadata.accuracy[0].toUpperCase() + item.metadata.accuracy.slice(1),
+                        )}
+                      </em>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
           {!filtered.length ? (
             <li className="empty-list">
               <p>

@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest";
 import { MAX_FILE_SIZE, validateImageFile } from "../../src/core/image-decoder";
 
 describe("local image validation", () => {
-  it("accepts supported image types", () => {
-    expect(() =>
-      validateImageFile(new File(["image"], "art.webp", { type: "image/webp" })),
-    ).not.toThrow();
+  it.each(["image/png", "image/jpeg", "image/webp"])("accepts %s", (type) => {
+    expect(() => validateImageFile(new File(["image"], "art", { type }))).not.toThrow();
   });
 
-  it("rejects HEIC and oversized files with actionable errors", () => {
-    expect(() => validateImageFile(new File(["x"], "photo.heic", { type: "image/heic" }))).toThrow(
+  it("rejects SVG and oversized files with actionable errors", () => {
+    expect(() => validateImageFile(new File(["x"], "art.svg", { type: "image/svg+xml" }))).toThrow(
       /PNG, JPEG, or WebP/,
     );
     const huge = new File(["x"], "huge.png", { type: "image/png" });
@@ -17,3 +15,12 @@ describe("local image validation", () => {
     expect(() => validateImageFile(huge)).toThrow(/30 MB/);
   });
 });
+
+it.each(["image/avif", "image/heic", "image/heif"])(
+  "rejects %s before browser-specific decoding",
+  (type) => {
+    expect(() => validateImageFile(new File(["data"], "photo", { type }))).toThrow(
+      /PNG, JPEG, or WebP/,
+    );
+  },
+);

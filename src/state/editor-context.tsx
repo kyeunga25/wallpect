@@ -19,6 +19,7 @@ import {
   getKnownDeviceProfileIds,
   normalizeDeviceProfileId,
 } from "../data/devices";
+import { useImageImport } from "./use-image-import";
 import { generateFilename } from "../core/export";
 import { decodeBundledImage } from "../core/image-decoder";
 import { loadRecentDeviceIds, saveRecentDeviceIds } from "../core/preferences";
@@ -44,7 +45,7 @@ import {
 
 export type MobileTab = "image" | "device" | "adjust" | "overlays" | "export";
 
-type EditorContextValue = {
+type EditorContextValue = ReturnType<typeof useImageImport> & {
   profiles: DeviceProfile[];
   profile: DeviceProfile;
   orientedDevice: OrientedDevice;
@@ -144,7 +145,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
   const setImage = useCallback((nextImage: ImageAsset | null) => {
     const replacing = Boolean(imageRef.current);
     setShowOriginalCompositionState(false);
-    if (replacing) {
+    if (replacing || nextImage?.objectUrl) {
       activeTransformEditRef.current = null;
       transformHistoryRef.current = {};
       dispatchTransformHistory({ type: "reset" });
@@ -153,6 +154,11 @@ export function EditorProvider({ children }: { children: ReactNode }) {
     setImageState(nextImage);
     return replacing;
   }, []);
+  const { loading, error, loadImage, removeImage } = useImageImport(
+    setImage,
+    setMobileTab,
+    setAnnouncement,
+  );
   const orientedDevice = useMemo(() => orientDevice(profile, orientation), [orientation, profile]);
   const key = transformKey(deviceId, orientation);
   const transformTimeline = getTransformTimeline(transformHistories, key);
@@ -271,7 +277,13 @@ export function EditorProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const handleHistoryShortcut = (event: globalThis.KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || !(event.metaKey || event.ctrlKey)) return;
+      if (
+        document.querySelector("dialog[open]") ||
+        event.defaultPrevented ||
+        event.altKey ||
+        !(event.metaKey || event.ctrlKey)
+      )
+        return;
       if (isTextEditingTarget(event.target)) return;
       const shortcut = event.key.toLowerCase();
       const undo = shortcut === "z" && !event.shiftKey;
@@ -303,7 +315,7 @@ export function EditorProvider({ children }: { children: ReactNode }) {
           current.format,
         ),
       }));
-      setAnnouncement(t("{model} selected.", { model: next.model }));
+      setAnnouncement(t("{model} selected.", { model: t(next.model) }));
       setRecentDeviceIds((current) => {
         const updated = [next.id, ...current.filter((item) => item !== next.id)].slice(0, 4);
         return saveRecentDeviceIds(deviceStorage, updated, validDeviceIds);
@@ -370,6 +382,10 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       setOrientation,
       image,
       setImage,
+      loading,
+      error,
+      loadImage,
+      removeImage,
       transform,
       setTransform,
       beginTransformEdit,
@@ -424,6 +440,10 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       resetTransform,
       setDeviceId,
       setImage,
+      loading,
+      error,
+      loadImage,
+      removeImage,
       setOrientation,
       setShowOriginalComposition,
       setTransform,

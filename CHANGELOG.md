@@ -4,6 +4,26 @@ All notable changes to Wallpect are recorded in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+### Added
+
+- Compare Fill, Fit, and Leave room before applying a layout. The assistant matches Chinese and English keywords locally. Undo restores the previous composition in one step.
+- Added five canvas configurations and eight model or screen entries, including separate inner and outer screens for iPhone Duo. New safe areas and overlays are estimates.
+- Show the running app version in About and Legal & data.
+
+### Changed
+
+- Imports accept PNG, JPEG, and WebP. Exports now offer PNG and JPEG across the supported browsers. Use PNG for transparency or JPEG for a white background.
+- Updated device search, layout feedback, and small-screen controls. The preview shows how much of the image will be cropped and how much background will remain.
+- Expanded desktop and narrow-screen tests across Firefox, Chromium, and WebKit, with local desktop coverage for Edge. Updated Vite and its locked development dependencies.
+
+### Fixed
+
+- Keep edits when a replacement fails to decode. Switching mobile panels no longer interrupts a pending import.
+- Keep zoom anchored to the pointer or pinch position and share background rendering between the preview and download.
+- Cache the built scripts and styles on first load for offline navigation. Reject unexpected export formats and restore focus after closing dialogs.
+
 ## [0.4.0] - 2026-08-11
 
 ### Added
@@ -157,7 +177,8 @@ All notable changes to Wallpect are recorded in this file. The format follows [K
 - Uploaded images remain in browser memory and are not sent to an upload API or analytics service.
 - Local secrets, credentials, build output, browser reports, and editor/OS metadata are excluded from version control.
 
-[Unreleased]: https://github.com/kyeunga25/wallpect/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/kyeunga25/wallpect/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/kyeunga25/wallpect/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kyeunga25/wallpect/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kyeunga25/wallpect/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/kyeunga25/wallpect/compare/v0.2.2...v0.2.3

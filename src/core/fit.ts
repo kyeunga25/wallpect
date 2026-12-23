@@ -220,7 +220,7 @@ export function alignImageToCanvas(
     : { ...transform, translateY: offsets.vertical[alignment] };
 }
 
-export function calculateCropPercent(
+export function calculateCoverage(
   imageWidth: number,
   imageHeight: number,
   canvasWidth: number,
@@ -235,9 +235,31 @@ export function calculateCropPercent(
     transform,
   );
   const renderedArea = geometry.renderedWidth * geometry.renderedHeight;
-  if (!Number.isFinite(renderedArea) || renderedArea <= 0) return 100;
+  if (!Number.isFinite(renderedArea) || renderedArea <= 0) return { crop: 100, uncovered: 100 };
   const visibleArea = visibleImageArea(geometry, canvasWidth, canvasHeight, transform.rotationDeg);
-  return Math.max(0, Math.min(100, (1 - visibleArea / renderedArea) * 100));
+  const missing = (total: number) => Math.max(0, Math.min(100, (1 - visibleArea / total) * 100));
+  return { crop: missing(renderedArea), uncovered: missing(canvasWidth * canvasHeight) };
+}
+
+export function calculateCropPercent(...args: Parameters<typeof calculateCoverage>) {
+  return calculateCoverage(...args).crop;
+}
+
+// Anchor zoom to a point in canvas coordinates relative to the center.
+export function zoomAround(
+  transform: ImageTransform,
+  scale: number,
+  origin: Point,
+  target = origin,
+): ImageTransform {
+  const nextScale = Math.min(4, Math.max(0.25, scale));
+  const factor = nextScale / transform.scale;
+  return {
+    ...transform,
+    scale: nextScale,
+    translateX: target.x - (origin.x - transform.translateX) * factor,
+    translateY: target.y - (origin.y - transform.translateY) * factor,
+  };
 }
 
 export function clampTransform(transform: ImageTransform): ImageTransform {

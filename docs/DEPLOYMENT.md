@@ -118,7 +118,7 @@ Workers Builds 設定：
 2. Production branch 設為 `main`；
 3. Build command 設為 `npm run build`；
 4. Deploy command 使用 Workers Builds 預設的 `npx wrangler deploy`；
-5. 開啟 non-production branch builds，並使用預設的 `npx wrangler versions upload` 建立不影響正式流量的 preview version。
+5. 開啟 non-production branch builds，並明確設定 `npx wrangler versions upload` 建立不影響正式流量的 preview version。
 
 Cloudflare Dashboard 內的 Worker 名稱必須與 repository 指定 root directory 內 `wrangler.toml` 的 `name` 相符。Cloudflare 會使用 `package.json` 鎖定的 Wrangler 版本；本機仍可使用 `npm run worker:deploy` 與 `npm run worker:preview` 作為相同命令的簡寫。Workers Builds 自動產生或使用的 build token 只應保存在 Cloudflare Dashboard，不要寫入 GitHub 檔案、README、環境範本或截圖。
 
@@ -172,7 +172,7 @@ PLAYWRIGHT_BASE_URL=https://<preview-url> npm run test:e2e
 2. 內建示範圖片可正常渲染；
 3. 上傳圖片後沒有 HTTP(S) 請求，下載使用的 `blob:` URL 及上傳 Object URL 均會釋放；
 4. iPhone、iPad 與 Mac 設定檔可正確切換；
-5. PNG／JPEG／WebP 下載具有設定檔指定的精確尺寸；
+5. PNG／JPEG 下載具有設定檔指定的精確尺寸；
 6. 桌面與流動版版面沒有水平溢出；
 7. 非檔案導覽路徑會回傳 SPA shell；
 8. 安全與快取 header 已正確提供；
@@ -297,7 +297,7 @@ Workers Builds settings:
 2. Set the production branch to `main`.
 3. Set the build command to `npm run build`.
 4. Keep the Workers Builds default deploy command, `npx wrangler deploy`.
-5. Enable non-production branch builds and keep the default `npx wrangler versions upload` command to create preview versions without affecting production traffic.
+5. Enable non-production branch builds and explicitly set `npx wrangler versions upload` command to create preview versions without affecting production traffic.
 
 The Worker name in the Cloudflare dashboard must match the `name` in `wrangler.toml` under the configured repository root directory. Cloudflare uses the Wrangler version pinned in `package.json`; `npm run worker:deploy` and `npm run worker:preview` remain available as equivalent local aliases. Keep the generated or selected Workers Builds token only in the Cloudflare dashboard. Never add it to GitHub files, a README, an environment template, or a screenshot.
 
@@ -351,7 +351,7 @@ Then verify on the deployed URL:
 2. the bundled demo renders;
 3. no HTTP(S) request occurs after an image upload, and upload/download Object URLs are released;
 4. iPhone, iPad, and Mac profiles switch correctly;
-5. PNG/JPEG/WebP downloads have exact profile dimensions;
+5. PNG/JPEG downloads have exact profile dimensions;
 6. desktop and mobile layouts have no horizontal overflow;
 7. non-file navigation paths return the SPA shell;
 8. security and cache headers are present;

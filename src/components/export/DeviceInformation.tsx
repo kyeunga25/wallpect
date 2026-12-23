@@ -33,7 +33,7 @@ export function DeviceInformation() {
       <dl>
         <div>
           <dt>{t("Model")}</dt>
-          <dd>{profile.model}</dd>
+          <dd>{t(profile.model)}</dd>
         </div>
         <div>
           <dt>{t("Physical resolution")}</dt>
@@ -60,7 +60,7 @@ export function DeviceInformation() {
         </div>
         <div>
           <dt>{t("Estimated crop")}</dt>
-          <dd>{crop.toFixed(1)}%</dd>
+          <dd>{image ? `${crop.toFixed(1)}%` : "—"}</dd>
         </div>
         <div>
           <dt>{t("Estimated enlargement")}</dt>

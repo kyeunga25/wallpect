@@ -1,5 +1,6 @@
 import { Database, ExternalLink, Scale, ShieldCheck, Target, X } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
+import { version } from "../../../package.json";
 import { useI18n } from "../../i18n/i18n";
 import { useEditor } from "../../state/editor-context";
 import type { InfoView } from "../header/Header";
@@ -41,6 +42,11 @@ function PrivacyContent({ t }: { t: Translate }) {
           <li>{t("Image pixels and canvas data")}</li>
           <li>{t("Image filename and file path")}</li>
           <li>{t("Transform and export operations")}</li>
+          <li>
+            {t(
+              "Layout requests are matched against keywords in this tab and discarded when you close the assistant.",
+            )}
+          </li>
         </ul>
       </section>
       <section>
@@ -97,7 +103,7 @@ function DeviceContent({
         </div>
         <div className="data-count">
           <strong>{modelCount}</strong>
-          <span>{t("Named Apple models covered")}</span>
+          <span>{t("Model and display entries")}</span>
         </div>
       </div>
       <h3>{t("Accuracy levels")}</h3>
@@ -125,7 +131,9 @@ function DeviceContent({
 function LegalContent({ t }: { t: Translate }) {
   return (
     <div className="dialog-body legal-sections">
-      <p className="legal-effective">{t("Effective date: 11 August 2026")}</p>
+      <p className="legal-effective">
+        Wallpect v{version} · {t("Effective date: 23 December 2026")}
+      </p>
       <section>
         <h3>{t("Terms of use")}</h3>
         <p>
@@ -256,27 +264,35 @@ export function InfoDialog({ view, onClose }: { view: InfoView; onClose: () => v
       aria-describedby={introId}
       onClose={onClose}
     >
-      <button className="dialog-close" type="button" aria-label={t("Close")} onClick={onClose}>
+      <button
+        className="dialog-close"
+        type="button"
+        aria-label={t("Close")}
+        onClick={() => ref.current?.close()}
+      >
         <X />
       </button>
       <Icon className="dialog-icon" />
       <h2 id={titleId}>{t(item.title)}</h2>
       <p id={introId} className="dialog-intro">
+        {view === "about" && <strong>Wallpect v{version} · </strong>}
         {t(item.intro)}
       </p>
       {view === "about" ? (
         <div className="dialog-grid">
           <div>
-            <strong>{t("Inspect")}</strong>
-            <span>{t("Real aspect ratios, cutouts, and safe areas.")}</span>
+            <strong>1 · {t("Image")}</strong>
+            <span>{t("Pick a photo or use the demo. Choose the device and orientation.")}</span>
           </div>
           <div>
-            <strong>{t("Compose")}</strong>
-            <span>{t("Drag, zoom, rotate, fill, fit, or extend.")}</span>
+            <strong>2 · {t("Adjust")}</strong>
+            <span>
+              {t("Try the layout assistant, then drag to adjust. Check the clock and safe area.")}
+            </span>
           </div>
           <div>
-            <strong>{t("Export")}</strong>
-            <span>{t("PNG, JPEG, or WebP at exact pixels.")}</span>
+            <strong>3 · {t("Export")}</strong>
+            <span>{t("PNG or JPEG at exact pixels.")}</span>
           </div>
         </div>
       ) : null}

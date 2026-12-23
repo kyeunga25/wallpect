@@ -1,7 +1,7 @@
 export type FitMode = "cover" | "contain";
 export type BackgroundMode = "solid" | "transparent" | "blur";
 export type PreviewMode = "clean" | "lock" | "safe";
-export type ExportFormat = "png" | "jpeg" | "webp";
+export type ExportFormat = "png" | "jpeg";
 
 export interface ImageTransform {
   scale: number;
@@ -50,6 +50,10 @@ export const DEFAULT_TRANSFORM: ImageTransform = {
   rotationDeg: 0,
   fitMode: "cover",
 };
+
+export function initialComposition(fitMode: FitMode): ImageTransform {
+  return { ...DEFAULT_TRANSFORM, fitMode };
+}
 
 export const DEFAULT_OVERLAYS: OverlaySettings = {
   enabled: true,

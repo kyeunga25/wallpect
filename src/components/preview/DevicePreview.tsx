@@ -1,4 +1,7 @@
 import {
+  BatteryFull,
+  Signal,
+  Wifi,
   Camera,
   Eye,
   Flashlight,
@@ -78,8 +81,8 @@ function SafeAreaOverlay() {
 
 function GridOverlay() {
   const { t } = useI18n();
-  const { overlays, previewMode } = useEditor();
-  if (!overlays.enabled || (!overlays.grid && previewMode !== "safe")) return null;
+  const { overlays } = useEditor();
+  if (!overlays.enabled || !overlays.grid) return null;
   return (
     <div className="grid-overlay" aria-label={t("Composition grid")}>
       <i />
@@ -99,7 +102,11 @@ function PhoneLockOverlay() {
       {overlays.statusBar ? (
         <div className="status-bar">
           <span>9:41</span>
-          <span>● ◒ ▰</span>
+          <span>
+            <Signal />
+            <Wifi />
+            <BatteryFull />
+          </span>
         </div>
       ) : null}
       {overlays.clock ? (
@@ -108,7 +115,7 @@ function PhoneLockOverlay() {
           <strong>{orientedDevice.activeOrientation === "portrait" ? "9:41" : "09:41"}</strong>
         </div>
       ) : null}
-      {overlays.bottomActions ? (
+      {overlays.bottomActions && orientedDevice.overlays.bottomActions ? (
         <div className="bottom-actions">
           <span>
             <Flashlight />
@@ -118,7 +125,9 @@ function PhoneLockOverlay() {
           </span>
         </div>
       ) : null}
-      {overlays.homeIndicator ? <div className="home-indicator" /> : null}
+      {overlays.homeIndicator && orientedDevice.overlays.homeIndicator ? (
+        <div className="home-indicator" />
+      ) : null}
     </div>
   );
 }
@@ -218,49 +227,55 @@ export function DevicePreview({
           </button>
         </div>
       </div>
-      <div
-        className={`device-scaler ${isMac ? `is-mac ${isMacBook ? "is-macbook" : "is-desktop-mac"}` : profile.category === "ipad" ? "is-ipad" : "is-phone"} is-${orientedDevice.activeOrientation} ${frameVisible ? "has-frame" : "screen-only"}`}
-        style={
-          {
-            "--screen-ratio": ratio,
-            "--screen-corner-x": cornerX,
-            "--screen-corner-y": cornerY,
-          } as CSSProperties
-        }
-      >
-        <div className="device-shell">
-          <div className="screen-bezel">
-            <div className="device-screen">
-              <WallpaperCanvas />
-              <GridOverlay />
-              <SafeAreaOverlay />
-              {isMac ? <MacOverlay /> : <PhoneLockOverlay />}
-              <Cutout />
+      <div className="device-viewport">
+        <div
+          className={`device-scaler ${isMac ? `is-mac ${isMacBook ? "is-macbook" : "is-desktop-mac"}` : profile.category === "ipad" ? "is-ipad" : "is-phone"} is-${orientedDevice.activeOrientation} ${frameVisible ? "has-frame" : "screen-only"}`}
+          style={
+            {
+              "--screen-ratio": ratio,
+              "--screen-corner-x": cornerX,
+              "--screen-corner-y": cornerY,
+            } as CSSProperties
+          }
+        >
+          <div className="device-shell">
+            <div className="screen-bezel">
+              <div className="device-screen">
+                <WallpaperCanvas />
+                {image && (
+                  <>
+                    <GridOverlay />
+                    <SafeAreaOverlay />
+                    {isMac ? <MacOverlay /> : <PhoneLockOverlay />}
+                    <Cutout />
+                  </>
+                )}
+              </div>
             </div>
+            {isMac && !isMacBook && frameVisible ? (
+              <div className="computer-chin">
+                <span>
+                  <Monitor size={14} />
+                </span>
+              </div>
+            ) : null}
+            {isMac && !isMacBook && frameVisible ? (
+              <div className="computer-stand">
+                <i />
+              </div>
+            ) : null}
+            {isMacBook && frameVisible ? (
+              <div className="laptop-base">
+                <i />
+              </div>
+            ) : null}
+            {!isMac && frameVisible ? (
+              <>
+                <i className="side-button left" />
+                <i className="side-button right" />
+              </>
+            ) : null}
           </div>
-          {isMac && !isMacBook && frameVisible ? (
-            <div className="computer-chin">
-              <span>
-                <Monitor size={14} />
-              </span>
-            </div>
-          ) : null}
-          {isMac && !isMacBook && frameVisible ? (
-            <div className="computer-stand">
-              <i />
-            </div>
-          ) : null}
-          {isMacBook && frameVisible ? (
-            <div className="laptop-base">
-              <i />
-            </div>
-          ) : null}
-          {!isMac && frameVisible ? (
-            <>
-              <i className="side-button left" />
-              <i className="side-button right" />
-            </>
-          ) : null}
         </div>
       </div>
       <div className={`stage-hint${showOriginalComposition ? " is-comparing" : ""}`}>

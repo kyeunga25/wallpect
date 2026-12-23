@@ -2,6 +2,8 @@ import type { DeviceProfile, Rect } from "../../../types/device";
 
 export const REVIEWED_ON = "2026-08-10";
 
+export const DECEMBER_REVIEW = "2026-12-23";
+
 export type ProfileGroup = {
   profile: DeviceProfile;
   previousIds: string[];
@@ -12,6 +14,7 @@ export type GroupIdentity = {
   model: string;
   compatibleModels: DeviceProfile["compatibleModels"];
   previousIds?: string[];
+  reviewedOn?: string;
   sourceUrls: string[];
 };
 

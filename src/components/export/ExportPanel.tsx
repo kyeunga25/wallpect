@@ -29,6 +29,7 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
     orientedDevice,
     orientation,
     image,
+    loading,
     transform,
     backgroundMode,
     backgroundColor,
@@ -37,7 +38,16 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
     setAnnouncement,
   } = useEditor();
   const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<{ key: string; message: string } | null>(null);
+  const resultKey = JSON.stringify([
+    image?.previewUrl,
+    profile.id,
+    orientation,
+    transform,
+    backgroundMode,
+    backgroundColor,
+    exportSettings,
+  ]);
   const defaultFilename = useMemo(
     () =>
       generateFilename(
@@ -70,7 +80,7 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
     imageEnlargement === null ? null : formatImageEnlargement(imageEnlargement);
 
   function setFormat(format: ExportFormat) {
-    setResult("");
+    setResult(null);
     if (state !== "working") setState("idle");
     setExportSettings((current) => ({
       ...current,
@@ -82,21 +92,15 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
   async function download() {
     if (!image) return;
     setState("working");
-    setResult("");
+    setResult(null);
     try {
       const blob = await exportWallpaper({
         width: orientedDevice.outputWidth,
         height: orientedDevice.outputHeight,
         image,
         transform,
-        backgroundMode:
-          exportSettings.format === "jpeg" && backgroundMode === "transparent"
-            ? "solid"
-            : backgroundMode,
-        backgroundColor:
-          exportSettings.format === "jpeg" && backgroundMode === "transparent"
-            ? "#ffffff"
-            : backgroundColor,
+        backgroundMode,
+        backgroundColor,
         format: exportSettings.format,
         quality: exportSettings.quality,
         includeGuides: exportSettings.includeGuides,
@@ -113,14 +117,14 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
         height: orientedDevice.outputHeight,
         size: formatBytes(blob.size),
       });
-      setResult(message);
+      setResult({ key: resultKey, message });
       setState("done");
       setAnnouncement(message);
     } catch (reason) {
       const message = t(
         reason instanceof Error ? reason.message : "The wallpaper could not be exported.",
       );
-      setResult(message);
+      setResult({ key: resultKey, message });
       setState("error");
     }
   }
@@ -145,16 +149,26 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         className="primary-button"
-        disabled={!image || state === "working"}
+        disabled={!image || loading || state === "working"}
         onClick={() => void download()}
       >
         {state === "working" ? <LoaderCircle className="spin" /> : <Download />}{" "}
         {t(state === "working" ? "Preparing…" : "Download wallpaper")}
       </button>
-      {result ? (
+      {backgroundMode === "transparent" && exportSettings.format === "jpeg" && (
+        <p className="control-help">
+          {t("JPEG uses a white background. Choose PNG to keep transparency.")}
+        </p>
+      )}
+      {exportSettings.includeGuides && (
+        <p className="control-help">
+          {t("The dashed safe-area outline will be saved in the image.")}
+        </p>
+      )}
+      {result?.key === resultKey ? (
         <p className={`export-result ${state}`} role="status">
           {state === "done" ? <CheckCircle2 /> : null}
-          {result}
+          {result.message}
         </p>
       ) : null}
       <details className="disclosure export-options" open={compact || undefined}>
@@ -172,7 +186,6 @@ export function ExportPanel({ compact = false }: { compact?: boolean }) {
             options={[
               { value: "png", label: "PNG" },
               { value: "jpeg", label: "JPEG" },
-              { value: "webp", label: "WebP" },
             ]}
           />
           {exportSettings.format !== "png" ? (

@@ -17,7 +17,7 @@ describe("export naming", () => {
   });
 
   it("normalizes extensions when format changes", () => {
-    expect(ensureFilenameExtension("my-wallpaper.PNG", "webp")).toBe("my-wallpaper.webp");
+    expect(ensureFilenameExtension("my-wallpaper.PNG", "jpeg")).toBe("my-wallpaper.jpg");
     expect(extensionForFormat("jpeg")).toBe("jpg");
   });
 
@@ -45,19 +45,19 @@ describe("export naming", () => {
 });
 
 describe("canvas encoding", () => {
-  it.each(["webp", "jpeg"] as const)("rejects PNG fallback for %s", async (format) => {
+  it("rejects PNG fallback for JPEG", async () => {
     const canvas = document.createElement("canvas");
     vi.spyOn(canvas, "toBlob").mockImplementation((callback) =>
       callback(new Blob(["png"], { type: "image/png" })),
     );
-    await expect(encodeCanvas(canvas, format, 0.92)).rejects.toThrow(/PNG/);
+    await expect(encodeCanvas(canvas, "jpeg", 0.92)).rejects.toThrow(/PNG/);
   });
   it("rejects an empty encoding result", async () => {
     const canvas = document.createElement("canvas");
     vi.spyOn(canvas, "toBlob").mockImplementation((callback) => callback(null));
     await expect(encodeCanvas(canvas, "png", 1)).rejects.toThrow(/exported/);
   });
-  it.each(["webp", "jpeg", "png"] as const)("keeps a valid %s encoding", async (format) => {
+  it.each(["jpeg", "png"] as const)("keeps a valid %s encoding", async (format) => {
     const canvas = document.createElement("canvas");
     const blob = new Blob(["data"], { type: "image/" + format });
     vi.spyOn(canvas, "toBlob").mockImplementation((callback) => callback(blob));

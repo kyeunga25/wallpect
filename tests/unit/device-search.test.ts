@@ -39,3 +39,15 @@ describe("device search", () => {
     );
   });
 });
+
+it("finds the distinct 2026 displays with compact names and Chinese search terms", () => {
+  const find = (query: string) =>
+    deviceProfiles.filter((profile) => matchesDeviceSearch(profile, query)).map((p) => p.slug);
+  expect(find("iPhone 18")).toEqual(["iphone-18-pro", "iphone-18-pro-max"]);
+  expect(find("iPhone18ProMax")).toEqual(["iphone-18-pro-max"]);
+  expect(find("Duo 內螢幕")).toEqual(["iphone-duo-inner"]);
+  expect(find("外屏 2034×1398")).toEqual(["iphone-duo-outer"]);
+  expect(find("8.5 吋")).toEqual(["ipad-mini-a20-pro"]);
+  expect(find("MacBook Pro 14 吋 M6")).toEqual(["macbook-pro-14-m1-pro-max"]);
+  expect(find("iMac M6")).toEqual(["imac-24-m1"]);
+});

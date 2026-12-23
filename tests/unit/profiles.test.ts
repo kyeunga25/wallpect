@@ -10,14 +10,14 @@ function profileForModel(name: string) {
 
 describe("Apple device profiles", () => {
   it("covers common Apple display families through consolidated wallpaper configurations", () => {
-    expect(deviceProfiles.filter((profile) => profile.category === "iphone")).toHaveLength(19);
-    expect(deviceProfiles.filter((profile) => profile.category === "ipad")).toHaveLength(11);
+    expect(deviceProfiles.filter((profile) => profile.category === "iphone")).toHaveLength(23);
+    expect(deviceProfiles.filter((profile) => profile.category === "ipad")).toHaveLength(12);
     expect(
       deviceProfiles.filter((profile) => ["macbook", "imac", "display"].includes(profile.category)),
     ).toHaveLength(17);
     expect(
       deviceProfiles.reduce((count, profile) => count + profile.compatibleModels.length, 0),
-    ).toBe(191);
+    ).toBe(199);
 
     for (const model of [
       "iPhone (1st gen)",
@@ -133,3 +133,20 @@ describe("Apple device profiles", () => {
     );
   });
 });
+
+it.each([
+  ["iphone-18-pro", 1206, 2622, "148590"],
+  ["iphone-18-pro-max", 1320, 2868, "148591"],
+  ["iphone-duo-outer", 1398, 2034, "148588"],
+  ["iphone-duo-inner", 2670, 1878, "148588"],
+  ["ipad-mini-a20-pro", 1512, 2316, "149482"],
+] as const)(
+  "uses published pixels but marks geometry estimates for %s",
+  (id, width, height, source) => {
+    const profile = getDeviceProfile("apple-" + id);
+    expect(profile.display).toMatchObject({ physicalWidthPx: width, physicalHeightPx: height });
+    expect(profile.metadata.accuracy).toBe("estimated");
+    expect(profile.safeArea.source).toBe("estimated");
+    expect(profile.metadata.sourceUrls).toContain("https://support.apple.com/" + source);
+  },
+);

@@ -1,5 +1,6 @@
 import type { DeviceProfile } from "../../../types/device";
 import {
+  DECEMBER_REVIEW,
   REVIEWED_ON,
   compatibleModel,
   createProfileGroup,
@@ -12,6 +13,7 @@ const PHONE_SOURCE = "https://support.apple.com/108044";
 
 type PhoneGroupInput = Omit<GroupIdentity, "sourceUrls"> & {
   sourceUrls?: string[];
+  estimated?: boolean;
   width: number;
   height: number;
   logicalWidth: number;
@@ -21,13 +23,16 @@ type PhoneGroupInput = Omit<GroupIdentity, "sourceUrls"> & {
   corner: number;
   cutout: DeviceProfile["cutout"]["type"];
   cutoutBounds?: DeviceProfile["cutout"]["boundsPx"];
+  sideIsland?: boolean;
+  edgeToEdge?: boolean;
+  landscape?: boolean;
   safeTop: number;
   safeBottom: number;
   dpr?: number;
 };
 
 function phone(input: PhoneGroupInput): ProfileGroup {
-  const isClassic = input.cutout === "none";
+  const isClassic = input.cutout === "none" && !input.edgeToEdge;
   const dpr = input.dpr ?? input.width / input.logicalWidth;
   const safeSide = isClassic ? 0 : Math.round(16 * dpr);
   const representative = input.compatibleModels[0];
@@ -59,18 +64,18 @@ function phone(input: PhoneGroupInput): ProfileGroup {
         logicalHeightPt: input.logicalHeight,
         devicePixelRatio: dpr,
         aspectRatio: input.width / input.height,
-        orientation: "portrait",
+        orientation: input.landscape ? "landscape" : "portrait",
         cornerRadiusPx: input.corner,
       },
       cutout: { type: input.cutout, boundsPx: input.cutoutBounds },
       safeArea: {
         insetsPx: {
           top: input.safeTop,
-          right: safeSide,
+          right: input.sideIsland ? 150 : safeSide,
           bottom: input.safeBottom,
           left: safeSide,
         },
-        source: "derived",
+        source: input.estimated ? "estimated" : "derived",
       },
       overlays: {
         statusBar: rect(0, 0, input.width, input.safeTop),
@@ -88,12 +93,23 @@ function phone(input: PhoneGroupInput): ProfileGroup {
               input.width * 0.32,
               Math.max(8, Math.round(5 * dpr)),
             ),
-        bottomActions: isClassic
-          ? undefined
-          : [
-              rect(input.width * 0.1, input.height * 0.87, input.width * 0.13, input.width * 0.13),
-              rect(input.width * 0.77, input.height * 0.87, input.width * 0.13, input.width * 0.13),
-            ],
+        bottomActions:
+          isClassic || input.landscape
+            ? undefined
+            : [
+                rect(
+                  input.width * 0.1,
+                  input.height * 0.87,
+                  input.width * 0.13,
+                  input.width * 0.13,
+                ),
+                rect(
+                  input.width * 0.77,
+                  input.height * 0.87,
+                  input.width * 0.13,
+                  input.width * 0.13,
+                ),
+              ],
       },
       wallpaperBehavior: {
         systemMayZoom: true,
@@ -101,8 +117,8 @@ function phone(input: PhoneGroupInput): ProfileGroup {
         notes: ["System wallpaper placement can vary by iOS version and user settings."],
       },
       metadata: {
-        lastVerified: REVIEWED_ON,
-        accuracy: "high",
+        lastVerified: input.reviewedOn ?? REVIEWED_ON,
+        accuracy: input.estimated ? "estimated" : "high",
         notes: [
           "Display resolution is published; overlay and corner geometry are derived approximations.",
           "Grouped options share the same wallpaper canvas and obstruction geometry.",
@@ -113,6 +129,85 @@ function phone(input: PhoneGroupInput): ProfileGroup {
 }
 
 export const IPHONE_PROFILE_GROUPS: ProfileGroup[] = [
+  // Display pixels are published. Insets, point sizes and camera bounds are estimates.
+  phone({
+    id: "iphone-18-pro",
+    model: "iPhone 18 Pro",
+    compatibleModels: [compatibleModel("iPhone 18 Pro", 2026, 6.3)],
+    sourceUrls: ["https://support.apple.com/148590"],
+    reviewedOn: DECEMBER_REVIEW,
+    estimated: true,
+    width: 1206,
+    height: 2622,
+    logicalWidth: 402,
+    logicalHeight: 874,
+    bodyWidth: 71.9,
+    bodyHeight: 150,
+    corner: 140,
+    cutout: "dynamic-island",
+    cutoutBounds: rect(513, 33, 180, 90),
+    safeTop: 177,
+    safeBottom: 102,
+  }),
+  phone({
+    id: "iphone-18-pro-max",
+    model: "iPhone 18 Pro Max",
+    compatibleModels: [compatibleModel("iPhone 18 Pro Max", 2026, 6.9)],
+    sourceUrls: ["https://support.apple.com/148591"],
+    reviewedOn: DECEMBER_REVIEW,
+    estimated: true,
+    width: 1320,
+    height: 2868,
+    logicalWidth: 440,
+    logicalHeight: 956,
+    bodyWidth: 78,
+    bodyHeight: 163.4,
+    corner: 154,
+    cutout: "dynamic-island",
+    cutoutBounds: rect(570, 36, 180, 90),
+    safeTop: 177,
+    safeBottom: 102,
+  }),
+  phone({
+    id: "iphone-duo-outer",
+    model: "iPhone Duo · Outer",
+    compatibleModels: [compatibleModel("iPhone Duo · Outer", 2026, 5.4)],
+    sourceUrls: ["https://support.apple.com/148588"],
+    reviewedOn: DECEMBER_REVIEW,
+    estimated: true,
+    width: 1398,
+    height: 2034,
+    logicalWidth: 466,
+    logicalHeight: 678,
+    bodyWidth: 84.1,
+    bodyHeight: 117.8,
+    corner: 114,
+    cutout: "dynamic-island",
+    cutoutBounds: rect(1284, 144, 84, 180),
+    safeTop: 96,
+    safeBottom: 102,
+    sideIsland: true,
+  }),
+  phone({
+    id: "iphone-duo-inner",
+    model: "iPhone Duo · Inner",
+    compatibleModels: [compatibleModel("iPhone Duo · Inner", 2026, 7.6)],
+    sourceUrls: ["https://support.apple.com/148588"],
+    reviewedOn: DECEMBER_REVIEW,
+    estimated: true,
+    width: 2670,
+    height: 1878,
+    logicalWidth: 890,
+    logicalHeight: 626,
+    bodyWidth: 164.6,
+    bodyHeight: 117.8,
+    corner: 96,
+    cutout: "none",
+    edgeToEdge: true,
+    landscape: true,
+    safeTop: 90,
+    safeBottom: 102,
+  }),
   phone({
     id: "iphone-3-5-classic",
     model: "iPhone (1st gen) / 3G / 3GS",

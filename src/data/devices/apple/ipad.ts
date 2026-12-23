@@ -1,4 +1,5 @@
 import {
+  DECEMBER_REVIEW,
   REVIEWED_ON,
   compatibleModel,
   createProfileGroup,
@@ -11,6 +12,7 @@ const IPAD_SOURCE = "https://support.apple.com/108043";
 
 type TabletGroupInput = Omit<GroupIdentity, "sourceUrls"> & {
   sourceUrls?: string[];
+  estimated?: boolean;
   width: number;
   height: number;
   logicalWidth: number;
@@ -61,7 +63,7 @@ function tablet(input: TabletGroupInput): ProfileGroup {
       cutout: { type: "none" },
       safeArea: {
         insetsPx: { top: safeTop, right: safeSide, bottom: safeBottom, left: safeSide },
-        source: "derived",
+        source: input.estimated ? "estimated" : "derived",
       },
       overlays: {
         statusBar: rect(0, 0, input.width, safeTop),
@@ -75,8 +77,8 @@ function tablet(input: TabletGroupInput): ProfileGroup {
         notes: ["Portrait and landscape compositions are stored independently in this editor."],
       },
       metadata: {
-        lastVerified: REVIEWED_ON,
-        accuracy: "high",
+        lastVerified: input.reviewedOn ?? REVIEWED_ON,
+        accuracy: input.estimated ? "estimated" : "high",
         notes: [
           "Published resolution with derived safe-area geometry.",
           "Grouped options share the same wallpaper canvas and obstruction geometry.",
@@ -87,6 +89,21 @@ function tablet(input: TabletGroupInput): ProfileGroup {
 }
 
 export const IPAD_PROFILE_GROUPS: ProfileGroup[] = [
+  tablet({
+    id: "ipad-mini-a20-pro",
+    model: "iPad mini (A20 Pro)",
+    compatibleModels: [compatibleModel("iPad mini (A20 Pro)", 2026, 8.5)],
+    sourceUrls: ["https://support.apple.com/149482"],
+    reviewedOn: DECEMBER_REVIEW,
+    estimated: true,
+    width: 1512,
+    height: 2316,
+    logicalWidth: 756,
+    logicalHeight: 1158,
+    dpr: 2,
+    bodyWidth: 132.6,
+    bodyHeight: 195.3,
+  }),
   tablet({
     id: "ipad-classic",
     model: "iPad (1st–2nd gen) / iPad mini (1st gen)",

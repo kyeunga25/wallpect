@@ -13,8 +13,14 @@ import { clampTransform, clampTransformForImage } from "../../core/fit";
 import { pixelsToNormalized, normalizedToPixels } from "../../core/transforms";
 import { useI18n } from "../../i18n/i18n";
 import { useEditor } from "../../state/editor-context";
-import type { BackgroundMode, FitMode, ImageTransform } from "../../types/editor";
+import {
+  initialComposition,
+  type BackgroundMode,
+  type FitMode,
+  type ImageTransform,
+} from "../../types/editor";
 import { IconButton, PanelSection, RangeControl, Segmented } from "../ui";
+import { CompositionAssistant } from "./CompositionAssistant";
 import { CompositionFeedback } from "./CompositionFeedback";
 import { ContentPositionControls } from "./ContentPositionControls";
 
@@ -24,6 +30,7 @@ export function AdjustmentControls() {
     image,
     transform,
     setTransform,
+    setAnnouncement,
     beginTransformEdit,
     commitTransformEdit,
     canUndoTransform,
@@ -66,11 +73,15 @@ export function AdjustmentControls() {
     );
   };
   return (
-    <PanelSection title={t("Adjust")} className="adjust-section">
+    <PanelSection title={t("Adjust")} action={<CompositionAssistant />} className="adjust-section">
       <CompositionFeedback onShowWholeImage={revealBackgroundControl} />
       <Segmented<FitMode>
         value={transform.fitMode}
-        onChange={(fitMode) => setTransform((current) => ({ ...current, fitMode }))}
+        onChange={(fitMode) => {
+          commitTransformEdit();
+          setTransform(initialComposition(fitMode));
+          setAnnouncement(t("Layout applied. Undo to restore the previous composition."));
+        }}
         label={t("Wallpaper fit mode")}
         options={[
           { value: "cover", label: t("Fill") },
@@ -104,7 +115,7 @@ export function AdjustmentControls() {
             {t(
               backgroundMode === "blur"
                 ? "A softened full-bleed copy fills uncovered areas."
-                : "Transparency is preserved in PNG and WebP exports.",
+                : "PNG preserves transparency. JPEG fills transparent areas with white.",
             )}
           </p>
         )}

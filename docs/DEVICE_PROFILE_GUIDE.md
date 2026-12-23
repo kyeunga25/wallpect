@@ -4,7 +4,9 @@
 
 Wallpect 把「可在選單選取的桌布配置」與「使用該配置的具名裝置型號」分開。資料位於 `src/data/devices/apple/`：`iphone.ts`、`ipad.ts` 與 `mac.ts` 保存平台資料，`catalog.ts` 建立共用結構，`profiles.ts` 只組合公開清單及舊 ID 映射。UI 元件不保存裝置資料。
 
-截至 2026 年 8 月 10 日，資料集提供 47 個互不重複的配置：19 個 iPhone、11 個 iPad，以及 17 個 Mac／Apple 顯示器配置，共覆蓋 191 個具名型號。範圍由第一代 iPhone、早期 iPad 與 Intel Mac，延伸至 iPhone 17e、M5 Mac、Studio Display XDR 與 Pro Display XDR。
+截至 2026 年 12 月 23 日，共有 52 個配置，當中包括 23 個 iPhone、12 個 iPad 和 17 個 Mac／Apple 顯示器配置。199 個型號及螢幕項目中，[iPhone Duo](https://support.apple.com/148588) 內外螢幕分開計算。搜尋「內螢幕」或「外螢幕」可分別找到兩個配置。內螢幕預設橫向，外螢幕預設直向。
+
+新增的 [iPhone 18 Pro](https://support.apple.com/148590)、[Pro Max](https://support.apple.com/148591)、iPhone Duo 及 [iPad mini (A20 Pro)](https://support.apple.com/149482) 使用公開的實體解像度。開孔、安全邊界及系統介面位置均為估算。更新某一組資料時，只在該組指定 `reviewedOn`，保留其餘配置的審閱日期。
 
 Mac mini、Mac Studio 與 Mac Pro 沒有內建螢幕；它們應按實際連接的 Apple 顯示器配置預覽，不會獲得虛構的主機螢幕設定。
 
@@ -52,7 +54,9 @@ Mac mini、Mac Studio 與 Mac Pro 沒有內建螢幕；它們應按實際連接�
 
 Wallpect separates a selectable wallpaper configuration from the named device models that use it. Data lives under `src/data/devices/apple/`: `iphone.ts`, `ipad.ts`, and `mac.ts` hold platform records, `catalog.ts` creates the shared structure, and `profiles.ts` only assembles the public list and previous-ID map. UI components do not own device data.
 
-As reviewed on 10 August 2026, the data set provides 47 distinct configurations: 19 iPhone, 11 iPad, and 17 Mac/Apple-display configurations covering 191 named models. Coverage runs from the first iPhone, early iPads, and Intel Macs through iPhone 17e, M5 Macs, Studio Display XDR, and Pro Display XDR.
+As of 23 December 2026, there are 52 configurations across 23 iPhone, 12 iPad, and 17 Mac/Apple-display options. The 199 model and screen entries include separate [iPhone Duo](https://support.apple.com/148588) displays. Search for “inner” (landscape by default) or “outer” (portrait by default).
+
+The new [iPhone 18 Pro](https://support.apple.com/148590), [Pro Max](https://support.apple.com/148591), iPhone Duo, and [iPad mini (A20 Pro)](https://support.apple.com/149482) entries use published physical resolutions. Cutouts, safe boundaries, and system overlay positions are estimates. Set `reviewedOn` only for the groups reviewed, preserving dates for the rest of the catalogue.
 
 Mac mini, Mac Studio, and Mac Pro have no built-in screen. Preview them through the Apple display that is actually attached; Wallpect does not invent a computer-screen profile for those hosts.
 

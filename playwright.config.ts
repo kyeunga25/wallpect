@@ -13,7 +13,19 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
+    { name: "firefox", grep: /@desktop/, use: { ...devices["Desktop Firefox"] } },
     { name: "chromium", grep: /@desktop/, use: { ...devices["Desktop Chrome"] } },
+    { name: "webkit", grep: /@desktop/, use: { ...devices["Desktop Safari"] } },
+    {
+      name: "firefox-compact",
+      grep: /@mobile/,
+      use: { ...devices["Desktop Firefox"], viewport: { width: 390, height: 844 }, hasTouch: true },
+    },
+    {
+      name: "chromium-mobile",
+      grep: /@mobile/,
+      use: { ...devices["Pixel 5"] },
+    },
     {
       name: "webkit-mobile",
       grep: /@mobile/,
@@ -21,13 +33,8 @@ export default defineConfig({
     },
     {
       name: "edge",
-      grep: /@browser-matrix/,
+      grep: /@desktop/,
       use: { ...devices["Desktop Edge"], browserName: "chromium", channel: "msedge" },
-    },
-    {
-      name: "firefox",
-      grep: /@browser-matrix/,
-      use: { ...devices["Desktop Firefox"], browserName: "firefox" },
     },
   ],
   webServer: deployedBaseUrl
