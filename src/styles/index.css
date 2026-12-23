@@ -2557,6 +2557,11 @@ input:focus-visible + .switch {
   .mobile-panel > header {
     padding-inline: 13px;
   }
+  .mobile-panel-actions .assistant-trigger span {
+    max-width: 6em;
+    line-height: 1.2;
+    white-space: normal;
+  }
   .mobile-panel-scroll .panel-section,
   .export-panel.compact {
     padding-inline: 13px;

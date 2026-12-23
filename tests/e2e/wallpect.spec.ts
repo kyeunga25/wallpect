@@ -151,6 +151,13 @@ test("@desktop production shell works offline and does not serve HTML for missin
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
     .toBe(true);
 
+  const missingOnline = await page.evaluate(async () => {
+    const response = await fetch("/assets/missing-wallpect-chunk.js");
+    return { status: response.status, contentType: response.headers.get("content-type") };
+  });
+  expect(missingOnline.status).toBe(404);
+  expect(missingOnline.contentType ?? "").not.toContain("text/html");
+
   await context.setOffline(true);
   try {
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -790,11 +797,13 @@ test("@mobile compact phone keeps the header and panel controls inside the viewp
   await page.getByRole("button", { name: "調整", exact: true }).click();
   await language.locator("select").selectOption("en");
   const size = panel.locator(".mobile-panel-title span");
-  for (const width of [320, 380, 390, 441, 480]) {
+  for (const width of [320, 379, 380, 390, 441, 480, 481]) {
     await page.setViewportSize({ width, height: 700 });
     await expect(size).toContainText("2556 × 1179");
     await expect
-      .poll(() => size.evaluate((el) => el.scrollWidth - el.clientWidth))
+      .poll(() => size.evaluate((el) => el.scrollWidth - el.clientWidth), {
+        message: `Output dimensions at ${width}px`,
+      })
       .toBeLessThanOrEqual(0);
   }
 });

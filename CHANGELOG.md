@@ -21,8 +21,8 @@ All notable changes to Wallpect are recorded in this file. The format follows [K
 ### Fixed
 
 - Keep edits when a replacement fails to decode. Switching mobile panels no longer interrupts a pending import.
-- Keep zoom anchored to the pointer or pinch position and share background rendering between the preview and download.
-- Cache the built scripts and styles on first load for offline navigation. Reject unexpected export formats and restore focus after closing dialogs.
+- Keep zoom anchored to the pointer or pinch position and share background rendering between the preview and download. Keep the full output dimensions visible on narrow screens.
+- Cache the built scripts and styles on first load for offline navigation. Limit immutable caching to those exact paths. Reject unexpected export formats and restore focus after closing dialogs.
 
 ## [0.4.0] - 2026-08-11
 

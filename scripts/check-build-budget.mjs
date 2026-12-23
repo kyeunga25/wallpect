@@ -1,4 +1,4 @@
-import { readdir, stat } from "node:fs/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,6 +48,18 @@ for (const budget of budgets) {
   if (size > budget.max) {
     failures.push(`${path}: ${size} bytes exceeds the ${budget.max}-byte ${budget.label} budget`);
   }
+}
+
+const headers = await readFile(join(distRoot, "_headers"), "utf8");
+const immutablePaths = headers
+  .split(/\n\n/)
+  .filter((rule) => rule.includes("immutable"))
+  .map((rule) => rule.split("\n")[0]);
+const builtPaths = [...sizes.keys()]
+  .filter((path) => /^assets\/.*\.(js|css)$/.test(path))
+  .map((path) => "/" + path);
+if (immutablePaths.sort().join("\n") !== builtPaths.sort().join("\n")) {
+  failures.push("immutable cache rules must match the built scripts and styles exactly");
 }
 
 const sourceMaps = [...sizes.keys()].filter((path) => path.endsWith(".map"));

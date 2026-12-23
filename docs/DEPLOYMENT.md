@@ -14,7 +14,7 @@ Node.js: 22 或以上版本
 
 Wallpect 使用 Workers Static Assets 的純靜態模式。`wrangler.toml` 不包含 `main` 或 `ASSETS` binding，因此請求不會執行 Worker script；圖片仍然只會在瀏覽器內解碼、預覽及匯出。`assets.not_found_handling` 明確設定為 `single-page-application`，讓非檔案導覽路徑回傳 `index.html`。
 
-Repository 亦包含鎖定版本的 Wrangler、`public/_headers` 與正式版本的 service worker。Vite 會為 JS／CSS 資源加入 hash；`_headers` 會長期快取這些不可變資源，同時讓 `index.html` 保持重新驗證，並避免長期快取 `sw.js`。註冊 service worker 時使用 `updateViaCache: "none"`；網絡失敗時只讓導覽請求回退到快取的 `/`，缺少的 JS、CSS 或其他非導覽檔案不會收到 HTML shell。
+Repository 亦包含鎖定版本的 Wrangler、`public/_headers` 與正式版本的 service worker。Vite 只為建置產生的 JS／CSS 檔名在 `dist/_headers` 加上長期快取規則。直接請求不存在的檔案時，純靜態 SPA 主機可能回傳首頁。這個回應可重新驗證，已啟用的 service worker 會將 `/assets/` 下非導覽請求收到的 HTML 轉為 404。註冊 service worker 時使用 `updateViaCache: "none"`；網絡失敗時只讓導覽請求回退到快取的 `/`，缺少的 JS、CSS 或其他非導覽檔案不會收到 HTML shell。
 
 ### 從 fork 自行部署
 
@@ -193,7 +193,7 @@ Node.js: 22 or newer
 
 Wallpect uses the assets-only Workers Static Assets mode. `wrangler.toml` has no `main` entry or `ASSETS` binding, so requests do not invoke a Worker script; images remain decoded, previewed, and exported only in the browser. `assets.not_found_handling` is explicitly set to `single-page-application`, so navigation paths that do not match files receive `index.html`.
 
-The repository also includes a pinned Wrangler version, `public/_headers`, and a production service worker. Vite hashes JS/CSS assets; `_headers` caches those immutable assets for the long term while leaving `index.html` revalidated and preventing long-lived caching of `sw.js`. Service-worker registration uses `updateViaCache: "none"`. On network failure, only navigation requests can fall back to cached `/`; a missing JS, CSS, or other non-navigation file does not receive the HTML shell.
+The repository also includes a pinned Wrangler version, `public/_headers`, and a production service worker. Vite adds long-lived cache rules to `dist/_headers` only for the exact JS and CSS files it builds. An assets-only SPA host may serve the home page for a missing file. This response remains revalidatable. The active service worker returns 404 for non-navigation requests under `/assets/` that receive HTML. Service-worker registration uses `updateViaCache: "none"`. On network failure, only navigation requests can fall back to cached `/`; a missing JS, CSS, or other non-navigation file does not receive the HTML shell.
 
 ### Self-deploy a fork
 

@@ -20,6 +20,13 @@ export default defineConfig({
           !assets.some((path) => path.endsWith(".css"))
         )
           throw new Error("Incomplete offline asset list");
+        // In SPA mode a missing chunk can resolve to index.html. Only real build
+        // outputs should ever get immutable caching.
+        const headers = await readFile(new URL("./public/_headers", import.meta.url), "utf8");
+        const immutable = assets.map(
+          (path) => path + "\n  Cache-Control: public, max-age=31536000, immutable\n",
+        );
+        await writeFile(join(dir, "_headers"), [headers, ...immutable].join("\n"));
         const template = await readFile(new URL("./public/sw.js", import.meta.url), "utf8");
         await writeFile(
           join(dir, "sw.js"),
