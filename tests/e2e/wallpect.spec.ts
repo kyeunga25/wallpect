@@ -1,12 +1,13 @@
 import { expect, test, type Download, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import packageInfo from "../../package.json" with { type: "json" };
 import { imageDimensions } from "./image-dimensions";
 
-type ExportFormat = "png" | "jpeg" | "webp";
+import type { ExportFormat } from "../../src/types/editor";
 type ObjectUrlAudit = { created: string[]; revoked: string[] };
 
 async function downloadFormat(page: Page, format: ExportFormat): Promise<Download> {
-  const label = format === "png" ? "PNG" : format === "jpeg" ? "JPEG" : "WebP";
+  const label = format.toUpperCase();
   const options = page.locator(".right-rail .export-options");
   if ((await options.getAttribute("open")) === null) await options.locator("summary").click();
   await page
@@ -85,7 +86,7 @@ test("@desktop local upload stays private and all export formats keep exact dime
   await safeArea.setChecked(false, { force: true });
   await expect(safeArea).not.toBeChecked();
 
-  for (const format of ["png", "jpeg", "webp"] as const) {
+  for (const format of ["png", "jpeg"] as const) {
     const bytes = await downloadedBytes(await downloadFormat(page, format));
     expect(imageDimensions(bytes, format)).toEqual({ width: 1179, height: 2556 });
   }
@@ -96,7 +97,7 @@ test("@desktop local upload stays private and all export formats keep exact dime
     () =>
       (window as Window & { __wallpectObjectUrlAudit: ObjectUrlAudit }).__wallpectObjectUrlAudit,
   );
-  expect(new Set(objectUrls.created).size).toBe(4);
+  expect(new Set(objectUrls.created).size).toBe(3);
   expect(new Set(objectUrls.revoked)).toEqual(new Set(objectUrls.created));
   expect(postLoadRequests).toEqual([]);
 });
@@ -145,11 +146,17 @@ test("@desktop production shell works offline and does not serve HTML for missin
     return registration.updateViaCache;
   });
   expect(updateViaCache).toBe("none");
-  await page.reload();
   await expect(page.getByText("sample-aurora-wallpaper.png").first()).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
     .toBe(true);
+
+  const missingOnline = await page.evaluate(async () => {
+    const response = await fetch("/assets/missing-wallpect-chunk.js");
+    return { status: response.status, contentType: response.headers.get("content-type") };
+  });
+  expect(missingOnline.status).toBe(404);
+  expect(missingOnline.contentType ?? "").not.toContain("text/html");
 
   await context.setOffline(true);
   try {
@@ -175,6 +182,7 @@ test("@desktop keyboard editing and labelled dialogs remain accessible", async (
   const canvas = page.getByRole("application", { name: /桌布畫布/ });
   const xPosition = page.locator(".position-control label").first().locator("input");
   await expect(xPosition).toHaveValue("0");
+  await expect(canvas.locator("canvas")).toBeVisible();
   await canvas.focus();
   await page.keyboard.press("ArrowRight");
   await expect(xPosition).toHaveValue("9");
@@ -196,6 +204,9 @@ test("@desktop keyboard editing and labelled dialogs remain accessible", async (
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(about).toBeFocused();
+  await about.click();
+  await page.locator("dialog .dialog-close").click();
+  await expect(about).toBeFocused();
 });
 
 test("@desktop original comparison preserves the active edit and exits on adjustment", async ({
@@ -212,7 +223,7 @@ test("@desktop original comparison preserves the active edit and exits on adjust
   await moveRight.click();
   await expect(zoom).toHaveValue("140");
   await expect(zoom).toHaveAttribute("aria-valuetext", "140%");
-  await expect(zoom).toHaveCSS("background-image", /30\.67%/);
+  await expect(zoom).toHaveAttribute("step", "1");
   await expect(xPosition).toHaveValue("1");
 
   await compare.click();
@@ -426,6 +437,7 @@ test("@desktop keeps actionable crop guidance in the first adjustment viewport",
     "true",
   );
   const background = rail.getByRole("group", { name: "背景", exact: true });
+  await expect(background).toBeInViewport({ ratio: 0.99 });
   const backgroundBox = await background.boundingBox();
   expect(backgroundBox).not.toBeNull();
   expect(backgroundBox!.y).toBeGreaterThanOrEqual(railBox!.y);
@@ -623,6 +635,8 @@ test("@mobile workspace has no horizontal overflow and exposes all editor tabs",
   await expect(compositionFeedback).toContainText("完整保留");
   await expect(compositionFeedback.getByLabel("預估裁切")).toHaveText("0.0%");
   const backgroundChoices = mobileSelector.getByRole("group", { name: "畫布背景" });
+  // The editor reveals the background control on the next animation frame.
+  await expect(backgroundChoices).toBeInViewport({ ratio: 0.99 });
   const backgroundChoicesBox = await backgroundChoices.boundingBox();
   expect(backgroundChoicesBox?.y).toBeGreaterThanOrEqual(panelScrollBox?.y ?? 0);
   expect((backgroundChoicesBox?.y ?? 0) + (backgroundChoicesBox?.height ?? 0)).toBeLessThanOrEqual(
@@ -635,10 +649,10 @@ test("@mobile workspace has no horizontal overflow and exposes all editor tabs",
   const mobileZoom = mobileSelector.getByRole("slider", { name: "縮放", exact: true });
   await mobileZoom.scrollIntoViewIfNeeded();
   await expect(mobileZoom).toHaveAttribute("aria-valuetext", "100%");
-  await expect(mobileZoom).toHaveCSS("background-image", /20%/);
+  await expect(mobileZoom).toHaveValue("100");
   await mobileZoom.fill("125");
   await expect(mobileZoom).toHaveAttribute("aria-valuetext", "125%");
-  await expect(mobileZoom).toHaveCSS("background-image", /26\.67%/);
+  await expect(mobileZoom).toHaveValue("125");
   const preciseControls = mobileSelector.locator(".precision-controls");
   const preciseValues = preciseControls.getByLabel("目前精確數值");
   const xPosition = preciseControls.locator('.position-control input[type="number"]').first();
@@ -779,6 +793,19 @@ test("@mobile compact phone keeps the header and panel controls inside the viewp
   expect(downloadBox?.height).toBeGreaterThanOrEqual(44);
   expect(downloadBox?.x).toBeGreaterThanOrEqual(0);
   expect((downloadBox?.x ?? 0) + (downloadBox?.width ?? 0)).toBeLessThanOrEqual(320);
+
+  await page.getByRole("button", { name: "調整", exact: true }).click();
+  await language.locator("select").selectOption("en");
+  const size = panel.locator(".mobile-panel-title span");
+  for (const width of [320, 379, 380, 390, 441, 480, 481]) {
+    await page.setViewportSize({ width, height: 700 });
+    await expect(size).toContainText("2556 × 1179");
+    await expect
+      .poll(() => size.evaluate((el) => el.scrollWidth - el.clientWidth), {
+        message: `Output dimensions at ${width}px`,
+      })
+      .toBeLessThanOrEqual(0);
+  }
 });
 
 test("@desktop defaults to Traditional Chinese and persists language switches", async ({
@@ -788,6 +815,9 @@ test("@desktop defaults to Traditional Chinese and persists language switches", 
   await expect(page.getByRole("combobox", { name: "語言" })).toHaveValue("zh-Hant");
   await expect(page.getByRole("button", { name: "關於", exact: true })).toBeVisible();
   await expect(page).toHaveTitle("Wallpect — 精準檢視桌布構圖");
+  await page.getByRole("button", { name: "關於", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText(`Wallpect v${packageInfo.version}`);
+  await page.getByRole("dialog").getByRole("button", { name: "關閉" }).click();
 
   await page.getByRole("combobox", { name: "語言" }).selectOption("en");
   await expect(page.getByRole("button", { name: "About", exact: true })).toBeVisible();
@@ -818,7 +848,8 @@ test("@desktop exposes accurate privacy, terms, disclaimer, and source notices",
   await expect(legalDialog.getByRole("heading", { name: "條款、私隱與資料使用。" })).toBeVisible();
   await expect(legalDialog.getByRole("heading", { name: "使用條款" })).toBeVisible();
   await expect(legalDialog.getByRole("heading", { name: "資料來源與方法" })).toBeVisible();
-  await expect(legalDialog).toContainText("生效日期：2026 年 8 月 11 日");
+  await expect(legalDialog).toContainText(`Wallpect v${packageInfo.version}`);
+  await expect(legalDialog).toContainText("生效日期：2026 年 12 月 23 日");
   await expect(legalDialog).toContainText("不使用 Apple 或第三方裝置資料 API");
   await expect(legalDialog).toContainText("並非法律意見");
   await expect(legalDialog.getByRole("link", { name: /Apple 網站使用條款/ })).toHaveAttribute(
@@ -839,9 +870,11 @@ test("@mobile legal notice is reachable and closes the navigation menu", async (
   await navigation.getByRole("button", { name: "條款與資料" }).click();
   await expect(page.locator("#primary-navigation")).not.toHaveClass(/is-open/);
   await expect(page.getByRole("dialog").getByRole("heading", { name: "使用條款" })).toBeVisible();
+  await page.locator("dialog .dialog-close").click();
+  await expect(page.getByRole("button", { name: "開啟選單" })).toBeFocused();
 });
 
-test("@browser-matrix loads the editor, sample image, and device canvas", async ({ page }) => {
+test("@desktop loads the editor, sample image, and device canvas", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/Wallpect/);
   await expect(page.getByText("Wallpect", { exact: true }).first()).toBeVisible();
@@ -878,13 +911,13 @@ test("@desktop denied storage and language changes preserve an empty workspace",
   expect(sampleRequests).toEqual([]);
 });
 
-test("@mobile rejects a PNG fallback for WebP and allows explicit PNG recovery", async ({
+test("@mobile rejects a PNG fallback for JPEG and allows explicit PNG recovery", async ({
   page,
 }) => {
   await page.addInitScript(() => {
     const encode = HTMLCanvasElement.prototype.toBlob;
     HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
-      encode.call(this, callback, type === "image/webp" ? "image/png" : type, quality);
+      encode.call(this, callback, type === "image/jpeg" ? "image/png" : type, quality);
     };
   });
   await page.goto("/");
@@ -894,7 +927,8 @@ test("@mobile rejects a PNG fallback for WebP and allows explicit PNG recovery",
   const download = panel.getByRole("button", { name: "下載桌布" });
   const received: Download[] = [];
   page.on("download", (file) => received.push(file));
-  await formats.getByRole("button", { name: "WebP" }).click();
+  await expect(formats.getByRole("button")).toHaveText(["PNG", "JPEG"]);
+  await formats.getByRole("button", { name: "JPEG" }).click();
   await download.click();
   await expect(panel.locator(".export-result.error")).toContainText("PNG");
   expect(received).toHaveLength(0);
@@ -907,4 +941,262 @@ test("@mobile rejects a PNG fallback for WebP and allows explicit PNG recovery",
     width: 1179,
     height: 2556,
   });
+});
+
+test("@desktop @mobile layout proposals need confirmation and undo in one step", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".assistant-trigger:visible").click();
+  const dialog = page.getByRole("dialog", { name: "構圖助手" });
+  await expect(dialog.locator("canvas")).toHaveCount(3);
+  const request = dialog.getByRole("textbox");
+  await request.fill("我想避開時鐘");
+  await request.press("Enter");
+  await expect(dialog.getByRole("button", { name: /^預留空間/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(dialog.getByRole("status")).toContainText("關鍵字");
+  const zoom = page.locator('.adjust-section input[type="range"]:visible').first();
+  await expect(zoom).toHaveValue("100");
+  await dialog.getByRole("button", { name: "套用「預留空間」" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(zoom).toHaveValue("46");
+  await page.getByRole("button", { name: "填滿", exact: true }).click();
+  await expect(zoom).toHaveValue("100");
+  await page.getByRole("button", { name: "復原上一次構圖變更" }).click();
+  await expect(zoom).toHaveValue("46");
+  await page.getByRole("button", { name: "復原上一次構圖變更" }).click();
+  await expect(zoom).toHaveValue("100");
+});
+
+test("@desktop keyword suggestions stay local, including when a model API is present", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "LanguageModel", {
+      get() {
+        document.documentElement.dataset.modelAccess = "unexpected";
+        return undefined;
+      },
+    });
+  });
+  await page.goto("/");
+  const trigger = page.locator(".assistant-trigger:visible");
+  await trigger.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("中英文關鍵字");
+  const request = dialog.getByRole("textbox");
+  await request.fill("no borders");
+  await request.press("Enter");
+  await expect(dialog.getByRole("status")).toContainText("關鍵字");
+  await expect(dialog.getByRole("button", { name: /^填滿/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await request.fill("something else");
+  await request.press("Enter");
+  await expect(dialog.getByRole("status")).toContainText("未能配對");
+  await expect(page.locator("html")).not.toHaveAttribute("data-model-access", "unexpected");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(page.locator(".left-rail .history-controls button").first()).toBeDisabled();
+});
+
+test("@desktop @mobile dropping an image and failed decoding preserve local-only behavior", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.waitForLoadState("networkidle");
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (/^https?:/.test(request.url())) requests.push(request.method());
+  });
+  await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 360;
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([blob!], "drop.png", { type: "image/png" }));
+    document
+      .querySelector(".wallpaper-canvas-wrap")!
+      .dispatchEvent(
+        new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true }),
+      );
+  });
+  await expect(page.locator(".left-rail .image-meta")).toContainText("drop.png");
+  const tabs = page.locator(".mobile-tabs");
+  const compact = await tabs.isVisible();
+  const controls = page.locator(compact ? ".mobile-panel" : ".left-rail");
+  await page.getByRole("slider", { name: "縮放", exact: true }).fill("127");
+  if (compact) await tabs.getByRole("button", { name: "圖片", exact: true }).click();
+  const fileInput = controls.locator('input[type="file"]');
+  await expect(fileInput).toHaveAttribute("accept", "image/png,image/jpeg,image/webp");
+  for (const ext of ["heic", "heif", "avif"]) {
+    await fileInput.setInputFiles({
+      name: "unsupported." + ext,
+      mimeType: "image/" + ext,
+      buffer: Buffer.from("unsupported"),
+    });
+    await expect(page.getByRole("alert")).toContainText("PNG、JPEG 或 WebP");
+  }
+  await fileInput.setInputFiles({
+    name: "error.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("invalid"),
+  });
+  await expect(page.getByRole("alert")).toContainText("無法解碼");
+  await expect(controls.getByText("drop.png", { exact: true })).toBeVisible();
+  if (compact) await tabs.getByRole("button", { name: "調整", exact: true }).click();
+  await expect(page.getByRole("slider", { name: "縮放", exact: true })).toHaveValue("127");
+  expect(requests).toEqual([]);
+});
+
+test("@desktop selected screen, canvas and exported PNG share the same aspect ratio", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  const rail = page.locator(".left-rail");
+  for (const [query, w, h] of [
+    ["Duo 內螢幕", 2670, 1878],
+    ["iPhone18ProMax", 1320, 2868],
+    ["8.5 吋", 1512, 2316],
+    ["iMac M6", 4480, 2520],
+  ] as const) {
+    await rail.locator(".current-device-summary").click();
+    await rail.locator(".search-field input").fill(query);
+    await rail.locator(".device-option").first().click();
+    const screen = page.locator(".device-screen");
+    const bounds = await screen.boundingBox();
+    expect(Math.abs(bounds!.width - (bounds!.height * w) / h)).toBeLessThan(0.15);
+    await expect
+      .poll(async () => {
+        const size = await page.locator("canvas").evaluate((el) => [el.width, el.height]);
+        return Math.abs(size[0] - (size[1] * w) / h);
+      })
+      .toBeLessThan(2);
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "下載桌布" }).click();
+    expect(imageDimensions(await downloadedBytes(await download), "png")).toEqual({
+      width: w,
+      height: h,
+    });
+  }
+});
+
+test("@desktop wheel zoom is cancellable and a gesture undoes in one step", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  const wrap = page.locator(".wallpaper-canvas-wrap");
+  const zoom = page.getByRole("slider", { name: "縮放", exact: true });
+  const undo = page.getByRole("button", { name: "復原上一次構圖變更" });
+  // A native wheel event exercises the browser listener. Wait for its history commit.
+  await wrap.hover();
+  await page.mouse.wheel(0, 120);
+  await expect(zoom).toHaveValue("84");
+  await undo.click();
+  await expect(zoom).toHaveValue("100");
+  // Dispatch one burst in the page so driver latency cannot separate the events
+  // by more than the gesture debounce, even on a busy CI worker.
+  const cancelled = await wrap.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    const init = {
+      deltaY: 120,
+      clientX: rect.left + rect.width / 2,
+      clientY: rect.top + rect.height / 2,
+      bubbles: true,
+      cancelable: true,
+    };
+    return [1, 2].map(() => !el.dispatchEvent(new WheelEvent("wheel", init)));
+  });
+  expect(cancelled).toEqual([true, true]);
+  await expect(zoom).toHaveValue("70");
+  await undo.click();
+  await expect(zoom).toHaveValue("100");
+  await expect(undo).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test("@desktop uncovered demo corners match the preview for transparent PNG and white JPEG", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.getByRole("slider", { name: "縮放", exact: true }).fill("50");
+  await page.locator(".left-rail").getByRole("button", { name: "透明", exact: true }).click();
+  for (const format of ["png", "jpeg"] as const) {
+    const file = await downloadFormat(page, format);
+    await expect(page.locator("canvas.transparent-preview")).toHaveCount(format === "png" ? 1 : 0);
+    const expected = format === "png" ? [0, 0, 0, 0] : [255, 255, 255, 255];
+    const preview = await page
+      .locator("canvas")
+      .evaluate((el) => Array.from(el.getContext("2d")!.getImageData(1, 1, 1, 1).data));
+    expect(preview).toEqual(expected);
+    const corner = await page.evaluate(
+      async (url) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const sample = document.createElement("canvas").getContext("2d")!;
+        sample.drawImage(image, 0, 0, 1, 1, 0, 0, 1, 1);
+        return Array.from(sample.getImageData(0, 0, 1, 1).data);
+      },
+      "data:image/" + format + ";base64," + (await downloadedBytes(file)).toString("base64"),
+    );
+    expect(corner).toEqual(expected);
+  }
+});
+
+test("@desktop @mobile the same import, blur and export options work in every engine", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("canvas")).toBeVisible();
+  const tabs = page.locator(".mobile-tabs");
+  const compact = await tabs.isVisible();
+  const controls = page.locator(compact ? ".mobile-panel" : ".left-rail");
+  if (compact) await tabs.getByRole("button", { name: "圖片", exact: true }).click();
+  const fileInput = controls.locator('input[type="file"]');
+  await expect(fileInput).toHaveAttribute("accept", "image/png,image/jpeg,image/webp");
+  // A solid 4×3 lossless WebP. Decoding it must not require a WebP encoder.
+  await fileInput.setInputFiles({
+    name: "fixture.webp",
+    mimeType: "image/webp",
+    buffer: Buffer.from("UklGRh4AAABXRUJQVlA4TBEAAAAvA4AAAAdQq9LUv/+BiOh/AAA=", "base64"),
+  });
+  await expect(page.locator(".left-rail .image-meta")).toContainText("4 × 3");
+  await controls.getByRole("button", { name: "完整顯示", exact: true }).click();
+  await controls.getByRole("button", { name: "模糊延伸" }).click();
+  await expect(controls.getByRole("button", { name: "模糊延伸" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  if (compact) await tabs.getByRole("button", { name: "匯出", exact: true }).click();
+  else await page.locator(".right-rail .export-options summary").click();
+  const formats = page.getByRole("group", { name: "匯出格式" }).getByRole("button");
+  await expect(formats).toHaveText(["PNG", "JPEG"]);
+  for (const format of ["png", "jpeg"] as const) {
+    await formats.filter({ hasText: format.toUpperCase() }).click();
+    const pending = page.waitForEvent("download");
+    await page.getByRole("button", { name: "下載桌布" }).click();
+    const file = await pending;
+    const buffer = await downloadedBytes(file);
+    expect(imageDimensions(buffer, format)).toEqual({ width: 1179, height: 2556 });
+    if (format === "jpeg") {
+      if (compact) await tabs.getByRole("button", { name: "圖片", exact: true }).click();
+      await fileInput.setInputFiles({ name: "round-trip.jpg", mimeType: "image/jpeg", buffer });
+      await expect(page.locator(".left-rail .image-meta")).toContainText("1179 × 2556");
+    }
+  }
 });

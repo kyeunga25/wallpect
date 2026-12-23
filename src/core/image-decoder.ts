@@ -6,8 +6,7 @@ export const MAX_PIXEL_AREA = 72_000_000;
 export const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 export function validateImageFile(file: File) {
-  if (!SUPPORTED_IMAGE_TYPES.has(file.type))
-    throw new Error("Choose a PNG, JPEG, or WebP image. HEIC is not supported yet.");
+  if (!SUPPORTED_IMAGE_TYPES.has(file.type)) throw new Error("Choose a PNG, JPEG, or WebP image.");
   if (file.size > MAX_FILE_SIZE)
     throw new Error("This image is larger than 30 MB. Compress it before using Wallpect.");
 }
@@ -19,7 +18,11 @@ export async function decodeImageFile(file: File): Promise<ImageAsset> {
     const image = new Image();
     image.decoding = "async";
     image.src = objectUrl;
-    await image.decode();
+    try {
+      await image.decode();
+    } catch {
+      throw new Error("The image could not be decoded. Try exporting it again as PNG or JPEG.");
+    }
     if (
       Math.max(image.naturalWidth, image.naturalHeight) > MAX_LONG_EDGE ||
       image.naturalWidth * image.naturalHeight > MAX_PIXEL_AREA
@@ -39,10 +42,7 @@ export async function decodeImageFile(file: File): Promise<ImageAsset> {
     };
   } catch (error) {
     URL.revokeObjectURL(objectUrl);
-    if (error instanceof Error) throw error;
-    throw new Error("The image could not be decoded. Try exporting it again as PNG or JPEG.", {
-      cause: error,
-    });
+    throw error;
   }
 }
 

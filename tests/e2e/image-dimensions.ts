@@ -25,40 +25,10 @@ function jpegDimensions(bytes: Buffer): ImageDimensions {
   throw new Error("JPEG dimensions were not found");
 }
 
-function webpDimensions(bytes: Buffer): ImageDimensions {
-  if (bytes.toString("ascii", 0, 4) !== "RIFF" || bytes.toString("ascii", 8, 12) !== "WEBP")
-    throw new Error("Invalid WebP signature");
-
-  const chunk = bytes.toString("ascii", 12, 16);
-  if (chunk === "VP8X") {
-    return {
-      width: bytes.readUIntLE(24, 3) + 1,
-      height: bytes.readUIntLE(27, 3) + 1,
-    };
-  }
-  if (chunk === "VP8L") {
-    if (bytes[20] !== 0x2f) throw new Error("Invalid lossless WebP header");
-    const dimensions = bytes.readUInt32LE(21);
-    return {
-      width: (dimensions & 0x3fff) + 1,
-      height: ((dimensions >>> 14) & 0x3fff) + 1,
-    };
-  }
-  if (chunk === "VP8 ") {
-    if (bytes[23] !== 0x9d || bytes[24] !== 0x01 || bytes[25] !== 0x2a)
-      throw new Error("Invalid lossy WebP header");
-    return {
-      width: bytes.readUInt16LE(26) & 0x3fff,
-      height: bytes.readUInt16LE(28) & 0x3fff,
-    };
-  }
-  throw new Error(`Unsupported WebP chunk: ${chunk}`);
-}
-
-export function imageDimensions(bytes: Buffer, format: "png" | "jpeg" | "webp") {
+export function imageDimensions(bytes: Buffer, format: "png" | "jpeg") {
   if (format === "png") {
     if (bytes.toString("ascii", 1, 4) !== "PNG") throw new Error("Invalid PNG signature");
     return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
   }
-  return format === "jpeg" ? jpegDimensions(bytes) : webpDimensions(bytes);
+  return jpegDimensions(bytes);
 }

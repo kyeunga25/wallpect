@@ -1,5 +1,5 @@
 import { Code2, Languages, Menu, ShieldCheck, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useI18n, type Locale } from "../../i18n/i18n";
 import { BrandMark } from "../preview/BrandMark";
 
@@ -8,7 +8,10 @@ export type InfoView = "about" | "devices" | "privacy" | "legal" | null;
 export function Header({ onOpenInfo }: { onOpenInfo: (view: Exclude<InfoView, null>) => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { locale, setLocale, t } = useI18n();
-  const openInfo = (view: Exclude<InfoView, null>) => {
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const openInfo = (view: Exclude<InfoView, null>, trigger: HTMLButtonElement) => {
+    // Give native dialogs a visible focus target even when clicks do not focus buttons.
+    (menuOpen ? menuButton.current : trigger)?.focus({ preventScroll: true });
     setMenuOpen(false);
     onOpenInfo(view);
   };
@@ -17,7 +20,7 @@ export function Header({ onOpenInfo }: { onOpenInfo: (view: Exclude<InfoView, nu
       <button
         className="brand"
         type="button"
-        onClick={() => openInfo("about")}
+        onClick={(event) => openInfo("about", event.currentTarget)}
         aria-label={t("About Wallpect")}
       >
         <BrandMark />
@@ -29,16 +32,16 @@ export function Header({ onOpenInfo }: { onOpenInfo: (view: Exclude<InfoView, nu
         className={menuOpen ? "is-open" : ""}
         aria-label={t("Primary navigation")}
       >
-        <button type="button" onClick={() => openInfo("about")}>
+        <button type="button" onClick={(event) => openInfo("about", event.currentTarget)}>
           {t("About")}
         </button>
-        <button type="button" onClick={() => openInfo("devices")}>
+        <button type="button" onClick={(event) => openInfo("devices", event.currentTarget)}>
           {t("Device data")}
         </button>
-        <button type="button" onClick={() => openInfo("privacy")}>
+        <button type="button" onClick={(event) => openInfo("privacy", event.currentTarget)}>
           {t("Privacy")}
         </button>
-        <button type="button" onClick={() => openInfo("legal")}>
+        <button type="button" onClick={(event) => openInfo("legal", event.currentTarget)}>
           {t("Legal & data")}
         </button>
         <a href="https://github.com/kyeunga25/wallpect" target="_blank" rel="noreferrer">
@@ -65,6 +68,7 @@ export function Header({ onOpenInfo }: { onOpenInfo: (view: Exclude<InfoView, nu
       </label>
       <button
         type="button"
+        ref={menuButton}
         className="menu-button"
         aria-label={menuOpen ? t("Close menu") : t("Open menu")}
         aria-expanded={menuOpen}

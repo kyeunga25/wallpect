@@ -46,7 +46,11 @@ export function normalizeDeviceSearchQuery(value: string) {
     .normalize("NFKC")
     .replace(/[×✕＊*]/g, "x")
     .toLocaleLowerCase("en")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/內(?:螢幕|屏幕|屏)|内(?:屏幕|屏)/g, " inner ")
+    .replace(/外(?:螢幕|屏幕|屏)/g, " outer ")
+    .replace(/吋|英寸|[″"]|像素|年|px\b/g, " ")
+    .replace(/(\d)\s*x\s*(?=\d)/g, "$1 x ")
+    .replace(/[^\p{L}\p{N}.]+/gu, " ")
     .trim();
 }
 
@@ -81,7 +85,18 @@ export function matchesDeviceSearch(profile: DeviceProfile, query: string) {
   const normalizedQuery = normalizeDeviceSearchQuery(query);
   if (!normalizedQuery) return true;
   const searchText = getDeviceSearchText(profile);
-  return normalizedQuery.split(" ").every((token) => searchText.includes(token));
+  // Keep model numbers separate from years and resolutions, e.g. 18 vs 1179 or 2018.
+  const words = searchText.split(" ");
+  const names = profile.compatibleModels.map(({ name }) =>
+    normalizeDeviceSearchQuery(name).replaceAll(" ", ""),
+  );
+  return normalizedQuery
+    .split(" ")
+    .every((token) =>
+      /^\d+(?:\.\d+)?$/.test(token)
+        ? words.some((word) => word === token || word === token + "e" || word === token + "s")
+        : searchText.includes(token) || names.some((name) => name.includes(token)),
+    );
 }
 
 export function getDeviceSearchRank(profile: DeviceProfile, query: string) {
@@ -90,7 +105,8 @@ export function getDeviceSearchRank(profile: DeviceProfile, query: string) {
   const names = [profile.model, ...profile.compatibleModels.map((item) => item.name)].map(
     normalizeDeviceSearchQuery,
   );
-  if (names.includes(normalizedQuery)) return 0;
+  if (names.some((name) => name.replaceAll(" ", "") === normalizedQuery.replaceAll(" ", "")))
+    return 0;
   if (names.some((name) => name.startsWith(normalizedQuery))) return 1;
   return 2;
 }

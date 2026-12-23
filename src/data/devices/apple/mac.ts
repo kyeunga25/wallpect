@@ -1,4 +1,5 @@
 import {
+  DECEMBER_REVIEW,
   REVIEWED_ON,
   compatibleModel,
   createProfileGroup,
@@ -93,7 +94,7 @@ function mac(input: MacGroupInput): ProfileGroup {
         ],
       },
       metadata: {
-        lastVerified: REVIEWED_ON,
+        lastVerified: input.reviewedOn ?? REVIEWED_ON,
         accuracy: "high",
         notes: [
           "Published native display resolution with approximate menu bar, Dock, and notch regions.",
@@ -268,7 +269,7 @@ export const MAC_PROFILE_GROUPS: ProfileGroup[] = [
   }),
   mac({
     id: "macbook-pro-14-m1-pro-max",
-    model: "MacBook Pro 14-inch (M1–M5 family)",
+    model: "MacBook Pro 14-inch (M1–M6 family)",
     compatibleModels: [
       compatibleModel("MacBook Pro 14-inch (M1 Pro/Max)", 2021, 14.2),
       compatibleModel("MacBook Pro 14-inch (M2 Pro/Max)", 2023, 14.2),
@@ -278,6 +279,7 @@ export const MAC_PROFILE_GROUPS: ProfileGroup[] = [
       compatibleModel("MacBook Pro 14-inch (M4 Pro/Max)", 2024, 14.2),
       compatibleModel("MacBook Pro 14-inch (M5)", 2025, 14.2),
       compatibleModel("MacBook Pro 14-inch (M5 Pro/Max)", 2026, 14.2),
+      compatibleModel("MacBook Pro 14-inch (M6)", 2026, 14.2),
     ],
     previousIds: [
       "macbook-pro-14-m2-pro-max",
@@ -294,7 +296,12 @@ export const MAC_PROFILE_GROUPS: ProfileGroup[] = [
     bodyWidth: 312.6,
     bodyHeight: 221.2,
     notch: true,
-    sourceUrls: [MACBOOK_PRO_SOURCE, "https://support.apple.com/126318"],
+    sourceUrls: [
+      MACBOOK_PRO_SOURCE,
+      "https://support.apple.com/126318",
+      "https://support.apple.com/148300",
+    ],
+    reviewedOn: DECEMBER_REVIEW,
   }),
   mac({
     id: "macbook-pro-16-m1-pro-max",
@@ -387,6 +394,7 @@ export const MAC_PROFILE_GROUPS: ProfileGroup[] = [
       compatibleModel("iMac Retina 5K 27-inch (2019)", 2019, 27),
       compatibleModel("iMac Retina 5K 27-inch (2020)", 2020, 27),
       compatibleModel("Studio Display", 2022, 27),
+      compatibleModel("Studio Display (2026)", 2026, 27),
       compatibleModel("Studio Display XDR", 2026, 27),
     ],
     category: "display",
@@ -394,15 +402,22 @@ export const MAC_PROFILE_GROUPS: ProfileGroup[] = [
     height: 2880,
     bodyWidth: 623,
     bodyHeight: 478,
-    sourceUrls: [IMAC_SOURCE, DISPLAY_SOURCE, "https://support.apple.com/126323"],
+    sourceUrls: [
+      IMAC_SOURCE,
+      DISPLAY_SOURCE,
+      "https://support.apple.com/126323",
+      "https://support.apple.com/126324",
+    ],
+    reviewedOn: DECEMBER_REVIEW,
   }),
   mac({
     id: "imac-24-m1",
-    model: "iMac 24-inch (M1 / M3 / M4)",
+    model: "iMac 24-inch (M1 / M3 / M4 / M6)",
     compatibleModels: [
       compatibleModel("iMac 24-inch (M1)", 2021, 23.5),
       compatibleModel("iMac 24-inch (M3)", 2023, 23.5),
       compatibleModel("iMac 24-inch (M4)", 2024, 23.5),
+      compatibleModel("iMac 24-inch (M6)", 2026, 23.5),
     ],
     previousIds: ["imac-24-m3", "imac-24-m4"],
     category: "imac",
@@ -410,7 +425,12 @@ export const MAC_PROFILE_GROUPS: ProfileGroup[] = [
     height: 2520,
     bodyWidth: 547,
     bodyHeight: 461,
-    sourceUrls: [IMAC_SOURCE, "https://support.apple.com/121556"],
+    sourceUrls: [
+      IMAC_SOURCE,
+      "https://support.apple.com/121556",
+      "https://support.apple.com/148298",
+    ],
+    reviewedOn: DECEMBER_REVIEW,
   }),
   mac({
     id: "pro-display-xdr",

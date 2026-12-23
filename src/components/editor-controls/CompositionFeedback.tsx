@@ -1,5 +1,6 @@
 import { CheckCircle2, CircleAlert, Maximize2 } from "lucide-react";
-import { calculateCropPercent } from "../../core/fit";
+import { initialComposition } from "../../types/editor";
+import { calculateCoverage } from "../../core/fit";
 import {
   calculateImageEnlargement,
   formatImageEnlargement,
@@ -23,12 +24,12 @@ interface CompositionFeedbackProps {
 
 const TONE_RANK: Record<CompositionTone, number> = { good: 0, caution: 1, warning: 2 };
 
-function getCompositionSummary(crop: number, fitMode: "cover" | "contain"): CompositionSummary {
-  if (crop <= 1) {
+function getCompositionSummary(crop: number, uncovered: number): CompositionSummary {
+  if (crop < 0.05 || (crop <= 1 && uncovered < 0.05)) {
     return {
-      label: "Whole image visible",
+      label: crop < 0.05 ? "Whole image visible" : "Light crop",
       message:
-        fitMode === "contain"
+        uncovered >= 0.05
           ? "The whole image is visible; choose Solid, Transparent, or Blur below for uncovered areas."
           : "The image fills the wallpaper while keeping nearly all of its content visible.",
       tone: "good",
@@ -59,7 +60,7 @@ export function CompositionFeedback({ onShowWholeImage }: CompositionFeedbackPro
   const { t } = useI18n();
   const { image, orientedDevice, transform, setTransform, setAnnouncement } = useEditor();
   if (!image || image.width <= 0 || image.height <= 0) return null;
-  const crop = calculateCropPercent(
+  const { crop, uncovered } = calculateCoverage(
     image.width,
     image.height,
     orientedDevice.outputWidth,
@@ -73,7 +74,7 @@ export function CompositionFeedback({ onShowWholeImage }: CompositionFeedbackPro
     orientedDevice.outputHeight,
     transform,
   );
-  const cropSummary = getCompositionSummary(crop, transform.fitMode);
+  const cropSummary = getCompositionSummary(crop, uncovered);
   const resolutionSummary = getImageResolutionSummary(enlargement);
   const tone =
     TONE_RANK[resolutionSummary.tone] > TONE_RANK[cropSummary.tone]
@@ -85,14 +86,7 @@ export function CompositionFeedback({ onShowWholeImage }: CompositionFeedbackPro
   const shouldOfferWholeImage = crop > 15;
 
   function showWholeImage() {
-    setTransform((current) => ({
-      ...current,
-      fitMode: "contain",
-      scale: 1,
-      translateX: 0,
-      translateY: 0,
-      rotationDeg: 0,
-    }));
+    setTransform(initialComposition("contain"));
     setAnnouncement(t("The whole image is now visible."));
     window.requestAnimationFrame(onShowWholeImage);
   }
@@ -110,6 +104,9 @@ export function CompositionFeedback({ onShowWholeImage }: CompositionFeedbackPro
         </span>
       </div>
       <p>{t(cropSummary.message)}</p>
+      {uncovered >= 0.05 && (
+        <p>{t("Background covers {amount}% of the canvas.", { amount: uncovered.toFixed(1) })}</p>
+      )}
       {shouldOfferWholeImage ? (
         <>
           <p>{t("Resets zoom, position, and rotation. You can undo this.")}</p>

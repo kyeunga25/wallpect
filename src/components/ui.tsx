@@ -67,11 +67,13 @@ export function Toggle({
   onChange,
   label,
   description,
+  disabled,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: string;
   description?: string;
+  disabled?: boolean;
 }) {
   return (
     <label className="toggle-row">
@@ -82,6 +84,7 @@ export function Toggle({
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       <span className="switch" aria-hidden="true" />
@@ -111,8 +114,6 @@ export function RangeControl({
   onInteractionEnd?: () => void;
 }) {
   const displayValue = Math.round(value * 100) / 100;
-  const rawProgress = max > min ? ((value - min) / (max - min)) * 100 : 0;
-  const progress = Math.round(Math.min(100, Math.max(0, rawProgress)) * 100) / 100;
   return (
     <label className="range-control">
       <span className="range-label">
@@ -130,9 +131,6 @@ export function RangeControl({
         min={min}
         max={max}
         step={step}
-        style={{
-          background: `linear-gradient(to right, var(--blue) 0 ${progress}%, #dce2ec ${progress}% 100%)`,
-        }}
         onChange={(event) => onChange(Number(event.target.value))}
         onPointerDown={onInteractionStart}
         onPointerUp={onInteractionEnd}

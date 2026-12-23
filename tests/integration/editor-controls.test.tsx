@@ -163,7 +163,7 @@ describe("editor controls", () => {
       await user.click(screen.getByRole("button", { name: "JPEG" }));
       const quality = screen.getByRole("slider", { name: "品質" });
       expect(quality).toHaveAttribute("aria-valuetext", "92%");
-      expect(quality.getAttribute("style")).toContain("86.67%");
+      expect(quality).toHaveValue("92");
       await waitFor(() => expect(download).toBeEnabled());
     } finally {
       naturalWidth.mockRestore();
@@ -184,7 +184,7 @@ describe("editor controls", () => {
 
     await user.type(search, "{Escape}");
     expect(search).toHaveValue("");
-    expect(screen.getByText("19 個結果")).toBeInTheDocument();
+    expect(screen.getByText("23 個結果")).toBeInTheDocument();
   });
 
   it("searches every device category and aligns browsing to the selected result", async () => {
@@ -192,7 +192,7 @@ describe("editor controls", () => {
     renderWithEditor(<DeviceSelector />);
     const search = screen.getByPlaceholderText("搜尋所有 Apple 裝置…");
 
-    expect(screen.getByRole("button", { name: "iPhone · 19" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "iPhone · 23" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -246,13 +246,13 @@ describe("editor controls", () => {
     const user = userEvent.setup();
     renderWithEditor(<DeviceSelector />);
 
-    await user.click(screen.getByRole("button", { name: "iPad · 11" }));
-    expect(screen.getByText("11 個結果")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "iPad · 12" }));
+    expect(screen.getByText("12 個結果")).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: /目前裝置.*iPhone 14 Pro \/ 15 \/ 15 Pro \/ 16/ }),
     );
 
-    expect(screen.getByRole("button", { name: "iPhone · 19" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "iPhone · 23" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -343,13 +343,13 @@ describe("editor controls", () => {
     await revealPreciseControls(user, container);
     const rotation = screen.getByRole("slider", { name: /旋轉/ });
     expect(zoom).toHaveAttribute("aria-valuetext", "100%");
-    expect(zoom.getAttribute("style")).toContain("20%");
+    expect(zoom).toHaveValue("100");
     expect(rotation).toHaveAttribute("aria-valuetext", "0°");
-    expect(rotation.getAttribute("style")).toContain("50%");
+    expect(rotation).toHaveValue("0");
     fireEvent.change(zoom, { target: { value: "140" } });
     expect(zoom).toHaveValue("140");
     expect(zoom).toHaveAttribute("aria-valuetext", "140%");
-    expect(zoom.getAttribute("style")).toContain("30.67%");
+    expect(zoom).toHaveAttribute("step", "1");
     await user.click(screen.getByRole("button", { name: "模糊延伸" }));
     expect(screen.getByText(/柔化的滿版副本/)).toBeInTheDocument();
   });
@@ -398,7 +398,7 @@ describe("editor controls", () => {
       );
       const feedback = await screen.findByRole("region", { name: "構圖概況" });
 
-      await waitFor(() => expect(feedback).toHaveTextContent("完整保留"));
+      await waitFor(() => expect(feedback).toHaveTextContent("輕微裁切"));
       expect(feedback).toHaveTextContent("已放大");
       expect(screen.getByLabelText("預估放大")).toHaveTextContent("1.4×");
       await user.click(screen.getByRole("button", { name: "橫向" }));

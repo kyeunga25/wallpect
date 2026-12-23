@@ -11,7 +11,7 @@ Wallpect 會將顯示硬件的公開事實，與必須量度或推算的幾何�
 - `estimated`：一項或多項重要遮擋區域量度屬有根據的概略估算。
 - `legacy`：較舊的設定檔尚未完成目前的檢查流程。
 
-初始資料集會刻意標記為 `high` 而非 `verified`：顯示解析度已有公開資料，但大部分安全區域、圓角、鎖定畫面、選單列與 Dock 尺寸都是推算近似值。
+最初一批設定檔的硬件解像度有公開規格，部分遮擋尺寸則由推算得出，標示為 `high`。iPhone 18 Pro 系列、iPhone Duo 內外螢幕及 iPad mini (A20 Pro) 的重要遮擋尺寸仍屬估算，這五個配置均標示為 `estimated`。
 
 多個型號只會在實體及邏輯畫布、開孔、圓角、安全區域、覆疊與 wallpaper 行為一致時合併。相同吋數或相同實體解析度本身不等於相同預覽；任何會改變構圖遮擋的差異都必須保留獨立配置。合併配置內的機身尺寸是外框顯示代表值，精確輸出聲明只適用於列明的共同畫布。
 
@@ -41,7 +41,7 @@ Wallpect separates facts that are published for display hardware from geometry t
 - `estimated`: one or more material obstruction measurements are an informed approximation.
 - `legacy`: an older profile has not completed the current review process.
 
-The initial data set is intentionally marked `high`, not `verified`: display resolutions are published, while most safe-area, corner, Lock Screen, menu-bar, and Dock dimensions are derived approximations.
+The original profiles have published resolutions and some derived geometry, so they carry the `high` rating. Both iPhone 18 Pro sizes, both iPhone Duo screens, and iPad mini (A20 Pro) have estimated obstruction dimensions. All five configurations are marked `estimated`.
 
 Models are consolidated only when their physical and logical canvases, cutouts, corners, safe areas, overlays, and wallpaper behavior match. A shared diagonal or physical resolution does not by itself imply an identical preview; any difference that changes composition obstructions requires a separate configuration. Chassis dimensions in a grouped configuration are representative frame values, while the exact-output claim applies only to the listed shared canvas.
 

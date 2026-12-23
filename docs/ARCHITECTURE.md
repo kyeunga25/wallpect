@@ -1,6 +1,6 @@
 # Wallpect 架構 / Architecture
 
-本文件描述 Wallpect 0.3.0 已實作的系統邊界、資料生命週期及必須維持的工程不變條件。
+本文件描述 Wallpect 已實作的系統邊界、資料生命週期及必須維持的工程不變條件。
 
 ## 繁體中文
 
@@ -37,6 +37,13 @@ flowchart LR
 
 桌面右欄按常用工作流程顯示覆疊、精確輸出／下載，再提供完整裝置資料；格式、檔名與輔助線置於原生 `details` 內作漸進揭露。流動版預設顯示「調整」，只有使用者成功選圖或選擇裝置的事件才會把分頁帶回「調整」，移除圖片則返回「圖片」。這些導覽與揭露狀態只屬目前頁面的 UI，不得持久保存、改變構圖，或建立另一套匯出邏輯。
 
+### 圖片、構圖與離線使用
+
+- `useImageImport` 集中處理選檔與拖放。原生解碼及尺寸驗證成功後才替換圖片。失敗時保留現有構圖，並撤銷新建的 Object URL。
+- `composition-assistant.ts` 根據尺寸及裝置幾何產生三種構圖。`CompositionAssistant` 共用 `renderWallpaper` 繪製縮圖。確認時才更新目前構圖，並沿用復原記錄。
+- 所有瀏覽器共用 `matchGoal` 配對中英文關鍵字。配對只會選取一個現有構圖，無法配對時保留原選項。關閉助手即清除文字。
+- Vite 建置時把帶雜湊值的 JS 及 CSS 檔名加入 `sw.js`。Service worker 安裝時一併快取這些資源、首頁、示範圖及第三方聲明。離線重新開啟時不會復原個人圖片。
+
 ### 必須維持的不變條件
 
 1. 預覽與匯出均呼叫 `renderWallpaper`；構圖平移採用目標 Canvas 的標準化座標，因此相同比例的預覽與完整輸出保持一致。快速定位及內容定位亦只可更新同一組標準化 transform，並進入相同歷史，不得建立另一套位置狀態；內容定位只可從旋轉後的渲染邊界計算可用對齊點，不得讀取或分析圖片像素。原始構圖比較只可替換預覽傳入的 transform，匯出仍必須使用目前編輯 transform；專注預覽只可改變工作區版面，不得另建渲染或匯出狀態。「構圖概況」只可從目前圖片、畫布及 transform 衍生裁切與放大倍率；放大倍率必須使用 `renderWallpaper` 共用的幾何計算，不得分析像素、持久保存結果或改變 renderer 輸入。
@@ -49,21 +56,21 @@ flowchart LR
 
 ### 資料生命週期
 
-| 資料                 | 建立                                 | 保留                                             | 清除／更新                                   |
-| -------------------- | ------------------------------------ | ------------------------------------------------ | -------------------------------------------- |
-| 使用者圖片及縮圖     | `decodeImageFile` 由本機 `File` 解碼 | React state、瀏覽器圖片物件及暫時 `blob:` URL    | 更換、移除、重新整理或關閉頁面時釋放         |
-| 構圖、歷史與匯出設定 | 使用者操作                           | 目前頁面的 React state                           | 更換／移除圖片時重設；重新整理或關閉時清除   |
-| 語言                 | 使用者切換                           | `wallpect:locale:v1`                             | 改寫或清除網站資料                           |
-| 最近裝置             | 使用者選擇裝置                       | `wallpect:recent-devices:v1`，最多四個有效 ID    | 改寫或清除網站資料                           |
-| 公開 app shell       | 首次 production 載入                 | `wallpect-v4` Cache Storage 及一般 browser cache | 新 cache 版本啟用時移除舊 `wallpect-*` cache |
+| 資料                 | 建立                                 | 保留                                               | 清除／更新                                   |
+| -------------------- | ------------------------------------ | -------------------------------------------------- | -------------------------------------------- |
+| 使用者圖片及縮圖     | `decodeImageFile` 由本機 `File` 解碼 | React state、瀏覽器圖片物件及暫時 `blob:` URL      | 更換、移除、重新整理或關閉頁面時釋放         |
+| 構圖、歷史與匯出設定 | 使用者操作                           | 目前頁面的 React state                             | 更換／移除圖片時重設；重新整理或關閉時清除   |
+| 語言                 | 使用者切換                           | `wallpect:locale:v1`                               | 改寫或清除網站資料                           |
+| 最近裝置             | 使用者選擇裝置                       | `wallpect:recent-devices:v1`，最多四個有效 ID      | 改寫或清除網站資料                           |
+| 公開 app shell       | 首次 production 載入                 | `wallpect-v5-*` Cache Storage 及一般 browser cache | 新 cache 版本啟用時移除舊 `wallpect-*` cache |
 
 ### 驗證門檻
 
 - `npm run check`：strict TypeScript build、lint、單元／整合測試及 raw build budget。
 - `npm run format:check`：格式驗證。
 - `npm run worker:check`：Static Assets dry-run，不部署。
-- `npm run test:e2e`：以 production build／preview 驗證 Chromium、WebKit、Edge 及 Firefox 對應流程。
-- E2E 必須覆蓋 PNG／JPEG／WebP 精確尺寸、上傳後零 HTTP(S) egress、Object URL 釋放、離線導覽、鍵盤與內容定位、1280×720 首屏下載可見度、流動版流程銜接與無水平溢出，以及法律／私隱入口。
+- `npm run test:e2e` 在 Firefox、Chromium、WebKit、Edge 執行同一套桌面操作測試。流動版操作涵蓋三個引擎的窄視窗。
+- E2E 必須覆蓋 PNG、JPEG、WebP 匯入及 PNG、JPEG 精確匯出尺寸、上傳後零 HTTP(S) egress、Object URL 釋放、離線導覽、鍵盤與內容定位、1280×720 首屏下載可見度、流動版流程銜接與無水平溢出，以及法律／私隱入口。
 
 ## English
 
@@ -102,6 +109,13 @@ Mobile opens on Adjust. Only a successful user image/device selection event may 
 to Adjust, while image removal returns to Image. These navigation and disclosure states are session UI
 only: they must not persist, alter a composition, or create a second export path.
 
+### Import, composition, and offline use
+
+- `useImageImport` handles file selection and drop. It replaces the image only after native decoding and dimension validation succeed. A failed import revokes the new object URL and preserves the current edit.
+- `composition-assistant.ts` proposes three layouts from dimensions and device geometry. `CompositionAssistant` draws thumbnails with `renderWallpaper`. Only confirmation commits an edit to the existing undo history.
+- All browsers use `matchGoal` to match Chinese and English keywords. A match selects an existing layout. Unmatched text leaves the selection unchanged. Closing the assistant clears the text.
+- Vite writes hashed JS and CSS paths into `sw.js`. The service worker caches these files, the home page, the demo, and third-party notices during installation. Reopening offline does not restore personal images.
+
 ### Required invariants
 
 1. Preview and export both call `renderWallpaper`. Pan values use normalized target-Canvas coordinates, preserving a composition between an aspect-matched preview and full output. Quick and content positioning may update only that same normalized transform and must enter the same history; neither may create a second position state. Content alignment may derive useful anchors only from the rotated render bounds and must not read or analyse image pixels. Original-composition comparison may replace only the preview transform; export must continue using the active edited transform. Focus preview may change only workspace layout and must not create separate rendering or export state. Composition check may only derive crop and enlargement from the active image, canvas, and transform. Enlargement must use geometry shared with `renderWallpaper`; it must not inspect pixels, persist results, or alter renderer inputs.
@@ -114,18 +128,18 @@ only: they must not persist, alter a composition, or create a second export path
 
 ### Data lifecycle
 
-| Data                                | Created                                          | Retained                                              | Cleared or updated                                         |
-| ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------- |
-| Selected image and thumbnail        | Decoded from a local `File` by `decodeImageFile` | React state, browser image, and temporary `blob:` URL | Replace, remove, refresh, or close                         |
-| Composition/history/export settings | User interaction                                 | Current-page React state                              | Reset on replace/remove; clear on refresh or close         |
-| Locale                              | User selection                                   | `wallpect:locale:v1`                                  | Overwrite or clear site data                               |
-| Recent devices                      | Device selection                                 | `wallpect:recent-devices:v1`, up to four valid IDs    | Overwrite or clear site data                               |
-| Public app shell                    | First production load                            | `wallpect-v4` Cache Storage and normal browser cache  | Old `wallpect-*` caches removed when a new cache activates |
+| Data                                | Created                                          | Retained                                               | Cleared or updated                                         |
+| ----------------------------------- | ------------------------------------------------ | ------------------------------------------------------ | ---------------------------------------------------------- |
+| Selected image and thumbnail        | Decoded from a local `File` by `decodeImageFile` | React state, browser image, and temporary `blob:` URL  | Replace, remove, refresh, or close                         |
+| Composition/history/export settings | User interaction                                 | Current-page React state                               | Reset on replace/remove; clear on refresh or close         |
+| Locale                              | User selection                                   | `wallpect:locale:v1`                                   | Overwrite or clear site data                               |
+| Recent devices                      | Device selection                                 | `wallpect:recent-devices:v1`, up to four valid IDs     | Overwrite or clear site data                               |
+| Public app shell                    | First production load                            | `wallpect-v5-*` Cache Storage and normal browser cache | Old `wallpect-*` caches removed when a new cache activates |
 
 ### Verification gates
 
 - `npm run check`: strict TypeScript build, lint, unit/integration tests, and the raw build budget.
 - `npm run format:check`: formatting validation.
 - `npm run worker:check`: Static Assets dry-run without deployment.
-- `npm run test:e2e`: production build/preview coverage across the mapped Chromium, WebKit, Edge, and Firefox flows.
-- E2E must cover exact PNG/JPEG/WebP dimensions, zero HTTP(S) egress after upload, Object URL release, offline navigation, keyboard and content positioning, first-view download visibility at 1280×720, mobile workflow handoff and overflow, and legal/privacy entry points.
+- `npm run test:e2e` runs the same desktop flows in Firefox, Chromium, WebKit, and Edge. The mobile suite covers narrow viewports across all three engines.
+- E2E must cover PNG, JPEG, and WebP import and exact PNG and JPEG export dimensions, zero HTTP(S) egress after upload, Object URL release, offline navigation, keyboard and content positioning, first-view download visibility at 1280×720, mobile workflow handoff and overflow, and legal/privacy entry points.

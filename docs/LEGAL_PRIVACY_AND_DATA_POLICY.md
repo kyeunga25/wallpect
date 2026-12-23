@@ -1,7 +1,7 @@
 # Wallpect 條款、私隱與資料政策
 
-生效日期：2026 年 8 月 11 日
-適用版本：0.4.0
+生效日期：2026 年 12 月 23 日
+適用版本：0.5.0
 
 > 本文件記錄 Wallpect 測試版目前的產品行為及維護規則，只屬一般資料，並非法律意見。若加入收費、帳戶、廣告、分析、個人資料表格、使用者內容託管或新司法管轄區，必須先接受獨立法律審閱。
 
@@ -19,6 +19,7 @@
 | 資料／處理                                      | 位置                                         | 用途                         | 保留                               | 傳送對象                                               |
 | ----------------------------------------------- | -------------------------------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------------------ |
 | 使用者選擇的圖片 bytes、檔名、Canvas 像素及變換 | 瀏覽器記憶體                                 | 預覽與匯出                   | 更換圖片、重新整理或關閉頁面時清除 | 不上傳；沒有圖片 API 或第三方圖片分析                  |
+| 構圖助手的文字指令                              | 瀏覽器記憶體                                 | 在本機配對中英文關鍵字       | 關閉助手後不保留                   | 不由應用程式傳送                                       |
 | 語言偏好                                        | `localStorage`：`wallpect:locale:v1`         | 還原介面語言                 | 直至使用者改寫或清除網站資料       | 不由應用程式傳送                                       |
 | 最多四個最近裝置 ID                             | `localStorage`：`wallpect:recent-devices:v1` | 提供最近使用裝置捷徑         | 直至改寫或清除網站資料             | 不由應用程式傳送                                       |
 | 公開應用程式資源                                | Browser Cache／Service Worker Cache          | 提升載入可靠性               | 由版本化 cache 及瀏覽器政策管理    | 不包含使用者選擇的圖片                                 |
@@ -89,8 +90,8 @@ Apple 網站條款限制複製、重新發佈、鏡像及自動擷取其內容�
 
 # Wallpect Terms, Privacy, and Data Policy
 
-Effective date: 11 August 2026
-Applies to version: 0.4.0
+Effective date: 23 December 2026
+Applies to version: 0.5.0
 
 > This document records the current behavior and maintenance rules of the Wallpect beta. It is general information, not legal advice. Independent legal review is required before adding payments, accounts, advertising, analytics, personal-data forms, hosted user content, or new jurisdictions.
 
@@ -106,6 +107,8 @@ The user-facing version is available in the website's “Legal & data” dialog.
 ## 2. Current privacy inventory
 
 Wallpect keeps selected image bytes, filenames, Canvas pixels, and transforms in browser memory and does not upload them. It stores only the selected locale in `wallpect:locale:v1` and up to four recent device identifiers in `wallpect:recent-devices:v1`. Public app assets may be cached for reliability, but these caches do not contain user-selected images.
+
+The layout assistant matches Chinese and English keywords in browser memory. Wallpect does not transmit the request or keep it after the dialog closes.
 
 On first read, version 0.3.0 maps both the legacy `wallpect:recent-devices` key and pre-0.3.0 per-model device IDs to the new consolidated configuration IDs, removes duplicates, writes up to four valid IDs to `wallpect:recent-devices:v1`, and then removes the legacy key. The migration adds no image, filename, composition, or other data. If storage is unavailable, the editor continues without persisting the preference.
 

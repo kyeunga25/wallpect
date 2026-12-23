@@ -15,10 +15,22 @@ export function Footer({ onOpenInfo }: { onOpenInfo: (view: Exclude<InfoView, nu
       </span>
       <span className="footer-meta">
         <span className="footer-legal">
-          <button type="button" onClick={() => onOpenInfo("privacy")}>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              onOpenInfo("privacy");
+            }}
+          >
             {t("Privacy")}
           </button>
-          <button type="button" onClick={() => onOpenInfo("legal")}>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              onOpenInfo("legal");
+            }}
+          >
             {t("Legal & data")}
           </button>
         </span>

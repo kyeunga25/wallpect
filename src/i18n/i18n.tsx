@@ -13,6 +13,41 @@ export type Locale = "en" | "zh-Hant" | "zh-Hans";
 const STORAGE_KEY = "wallpect:locale:v1";
 
 const zhHant: Record<string, string> = {
+  "Choose photo": "選擇圖片",
+  "Layout requests are matched against keywords in this tab and discarded when you close the assistant.":
+    "構圖助手只在此分頁比對關鍵字。關閉助手後不會保留指令。",
+  "Pick a photo or use the demo. Choose the device and orientation.":
+    "選擇圖片或使用示範圖，再選擇裝置和方向。",
+  "Try the layout assistant, then drag to adjust. Check the clock and safe area.":
+    "用構圖助手比較效果，再拖曳微調。檢查時鐘和安全區域。",
+  "PNG, JPEG or WebP · Up to 30 MB": "PNG、JPEG 或 WebP · 上限 30 MB",
+  "Choose or drop an image. It stays in this browser.": "選擇或拖放圖片。圖片只留在瀏覽器。",
+  "Choose a PNG, JPEG, or WebP image.": "請選擇 PNG、JPEG 或 WebP 圖片。",
+  "Background covers {amount}% of the canvas.": "背景佔畫布 {amount}%。",
+  "JPEG uses a white background. Choose PNG to keep transparency.":
+    "JPEG 會把透明處填白。要保留透明，請選 PNG。",
+  "The dashed safe-area outline will be saved in the image.": "下載的圖片會包含安全區域虛線。",
+  "Layout assistant": "構圖助手",
+  "Leave room": "預留空間",
+  "Fill the screen. Edges may be cropped.": "填滿整個螢幕，邊緣可能會被裁切。",
+  "Keep the entire image. Choose a background for any gaps.":
+    "保留整張圖。可在「背景」選擇純色、透明或模糊延伸。",
+  "Keep the image away from estimated system controls. Check the preview on your device.":
+    "保留整張圖，為時鐘或選單列留位。預留範圍是估算值，請在裝置上確認。",
+  "Crop {value}%": "裁切 {value}%",
+  "Background {value}%": "背景 {value}%",
+  "Keyword match": "已按關鍵字選取構圖，請確認。",
+  "No match. Select a layout above or try “keep the whole image”.":
+    "未能配對。請直接選擇構圖，或試試「保留整張圖」。",
+  "Layout applied. Undo to restore the previous composition.": "已套用構圖。按「復原」可還原。",
+  "Choose an image and device, compare layouts, then download. Applying a layout resets rotation and can be undone.":
+    "選好圖片和裝置後，比較下方三種構圖。套用會重設旋轉，可隨時復原。確認預覽後，按「下載桌布」。",
+  "Describe a goal": "你想怎樣構圖？",
+  "Try “avoid the clock” or “fill the screen”": "試試「避開時鐘」或「填滿螢幕」",
+  "Matches Chinese and English keywords locally. No image analysis.":
+    "在本機配對中英文關鍵字，不會分析圖片。",
+  Suggest: "建議構圖",
+  "Apply {layout}": "套用「{layout}」",
   "Wallpect — Wallpaper fit, inspected": "Wallpect — 精準檢視桌布構圖",
   "Preview, crop, and export wallpapers for exact Apple device resolutions. Images stay in your browser.":
     "依 Apple 裝置的精確解析度預覽、裁切並匯出桌布；圖片只留在你的瀏覽器中。",
@@ -38,21 +73,15 @@ const zhHant: Record<string, string> = {
   Overlays: "覆疊",
   Export: "匯出",
   "Bundled demo": "內建示範",
-  "Try the demo": "示範圖片",
   Replace: "更換",
   "Remove image": "移除圖片",
   "Drop an image here": "將圖片拖放到這裡",
-  "PNG, JPEG, or WebP · up to 30 MB": "PNG、JPEG 或 WebP · 上限 30 MB",
   "Browse files": "瀏覽檔案",
   "Processing image…": "正在處理圖片…",
-  "Your image never leaves this browser.": "你的圖片不會離開這個瀏覽器。",
-  "Your image never leaves this browser. Replacing it starts a fresh composition.":
-    "你的圖片不會離開這個瀏覽器；更換圖片會從全新構圖開始。",
   "The image could not be loaded.": "無法載入圖片。",
   "The sample image could not be loaded. Upload your own PNG, JPEG, or WebP image.":
     "無法載入示範圖片，請上傳自己的 PNG、JPEG 或 WebP 圖片。",
-  "Choose a PNG, JPEG, or WebP image. HEIC is not supported yet.":
-    "請選擇 PNG、JPEG 或 WebP 圖片，目前尚未支援 HEIC。",
+
   "This image is larger than 30 MB. Compress it before using Wallpect.":
     "這張圖片超過 30 MB，請先壓縮再使用 Wallpect。",
   "This image is too large for your browser to process safely. Resize it below 12,000 px on the longest side and 72 megapixels.":
@@ -151,7 +180,8 @@ const zhHant: Record<string, string> = {
   Transparent: "透明",
   Blur: "模糊延伸",
   "A softened full-bleed copy fills uncovered areas.": "以柔化的滿版副本填補未覆蓋區域。",
-  "Transparency is preserved in PNG and WebP exports.": "匯出 PNG 與 WebP 時會保留透明度。",
+  "PNG preserves transparency. JPEG fills transparent areas with white.":
+    "PNG 可保留透明度。JPEG 會把透明處填白。",
   Reset: "重設",
   Center: "置中",
   Undo: "復原",
@@ -220,8 +250,8 @@ const zhHant: Record<string, string> = {
   "Approximate macOS menu bar": "概略的 macOS 選單列",
   Dock: "Dock",
   "Approximate desktop Dock": "概略的桌面 Dock",
-  "Guide changes open the matching preview mode so the result is visible. They affect preview only unless “Export preview with guides” is enabled.":
-    "調整輔助線時會自動開啟相應的預覽模式，讓你即時看到結果；除非啟用「連同安全區域輔助線匯出預覽」，否則只影響預覽。",
+  "Guides switch to the relevant preview. Only the safe-area outline can be included in a download.":
+    "調整輔助線時會自動開啟相應的預覽模式。只有安全區域虛線可選擇一併匯出。",
   "Opened {mode} preview so this guide change is visible.":
     "已開啟「{mode}」預覽，讓這項輔助線變更立即可見。",
   "Preview mode": "預覽模式",
@@ -320,7 +350,7 @@ const zhHant: Record<string, string> = {
   "Real aspect ratios, cutouts, and safe areas.": "真實長寬比、開孔與安全區域。",
   Compose: "構圖",
   "Drag, zoom, rotate, fill, fit, or extend.": "拖曳、縮放、旋轉、填滿、完整顯示或延伸。",
-  "PNG, JPEG, or WebP at exact pixels.": "以精確像素匯出 PNG、JPEG 或 WebP。",
+  "PNG or JPEG at exact pixels.": "以精確像素匯出 PNG 或 JPEG。",
   "What remains local": "留在本機的內容",
   "Image pixels and canvas data": "圖片像素與畫布資料",
   "Image filename and file path": "圖片檔名與檔案路徑",
@@ -340,7 +370,7 @@ const zhHant: Record<string, string> = {
   "Legal, privacy, and data use.": "條款、私隱與資料使用。",
   "Plain-language terms, limitations, and source rules for using Wallpect.":
     "以清晰文字說明 Wallpect 的使用條款、限制及資料來源規則。",
-  "Effective date: 11 August 2026": "生效日期：2026 年 8 月 11 日",
+  "Effective date: 23 December 2026": "生效日期：2026 年 12 月 23 日",
   "Terms of use": "使用條款",
   "By using Wallpect, you agree to use it lawfully and not to disrupt, bypass security controls, overload, or misuse the service. If you do not agree, do not use the service.":
     "使用 Wallpect 即表示你同意合法使用本服務，不會干擾、規避安全控制、令服務過載或以其他方式濫用服務。如你不同意，請勿使用本服務。",
@@ -376,7 +406,9 @@ const zhHant: Record<string, string> = {
     "本聲明用於說明目前測試版的實作，只屬一般資料，並非法律意見。",
   "Apple-first profiles included": "個以 Apple 為主的裝置設定檔",
   "Consolidated preview configurations": "個合併預覽配置",
-  "Named Apple models covered": "個已涵蓋 Apple 型號",
+  "Model and display entries": "個型號及螢幕項目",
+  "iPhone Duo · Outer": "iPhone Duo · 外螢幕",
+  "iPhone Duo · Inner": "iPhone Duo · 內螢幕",
   "Accuracy levels": "精確度等級",
   "Cross-checked with official specifications and measured data.":
     "已與官方規格及量測資料交叉核對。",
@@ -581,6 +613,44 @@ const zhHansBase = Object.fromEntries(
 
 const zhHans: Record<string, string> = {
   ...zhHansBase,
+  "Choose photo": "选择图片",
+  "Layout requests are matched against keywords in this tab and discarded when you close the assistant.":
+    "构图助手只在此标签页匹配关键词。关闭助手后不会保留指令。",
+  "Pick a photo or use the demo. Choose the device and orientation.":
+    "选择图片或使用示例图，再选择设备和方向。",
+  "Try the layout assistant, then drag to adjust. Check the clock and safe area.":
+    "用构图助手比较效果，再拖动微调。检查时钟和安全区域。",
+  "PNG, JPEG or WebP · Up to 30 MB": "PNG、JPEG 或 WebP · 上限 30 MB",
+  "Choose or drop an image. It stays in this browser.": "选择或拖放图片。图片只留在浏览器。",
+  "Choose a PNG, JPEG, or WebP image.": "请选择 PNG、JPEG 或 WebP 图片。",
+  "Background covers {amount}% of the canvas.": "背景占画布 {amount}%。",
+  "JPEG uses a white background. Choose PNG to keep transparency.":
+    "JPEG 会把透明处填白。要保留透明，请选 PNG。",
+  "The dashed safe-area outline will be saved in the image.": "下载的图片会包含安全区域虚线。",
+  "Layout assistant": "构图助手",
+  "Leave room": "预留空间",
+  "Fill the screen. Edges may be cropped.": "填满整个屏幕，边缘可能会被裁剪。",
+  "Keep the entire image. Choose a background for any gaps.":
+    "保留整张图。可在“背景”选择纯色、透明或模糊延伸。",
+  "Keep the image away from estimated system controls. Check the preview on your device.":
+    "保留整张图，为时钟或菜单栏留位。预留范围是估算值，请在设备上确认。",
+  "Crop {value}%": "裁剪 {value}%",
+  "Background {value}%": "背景 {value}%",
+  "Keyword match": "已按关键词选取构图，请确认。",
+  "No match. Select a layout above or try “keep the whole image”.":
+    "未能匹配。请直接选择构图，或试试“保留整张图”。",
+  "Layout applied. Undo to restore the previous composition.": "已应用构图。按“撤销”可还原。",
+  "Choose an image and device, compare layouts, then download. Applying a layout resets rotation and can be undone.":
+    "选好图片和设备后，比较下方三种构图。应用会重置旋转，可随时撤销。确认预览后，按“下载壁纸”。",
+  "Describe a goal": "你想怎样构图？",
+  "Try “avoid the clock” or “fill the screen”": "试试“避开时钟”或“填满屏幕”",
+  "Matches Chinese and English keywords locally. No image analysis.":
+    "在本地匹配中英文关键词，不会分析图片。",
+  Suggest: "建议构图",
+  "Apply {layout}": "应用“{layout}”",
+  "Model and display entries": "个机型及屏幕项目",
+  "iPhone Duo · Outer": "iPhone Duo · 外屏",
+  "iPhone Duo · Inner": "iPhone Duo · 内屏",
   "Wallpect — Wallpaper fit, inspected": "Wallpect — 精准检查壁纸构图",
   "Preview, crop, and export wallpapers for exact Apple device resolutions. Images stay in your browser.":
     "按 Apple 设备的精确分辨率预览、裁切并导出壁纸；图片只保留在你的浏览器中。",
@@ -602,15 +672,10 @@ const zhHans: Record<string, string> = {
   Overlays: "叠加层",
   Export: "导出",
   "Bundled demo": "内置示例",
-  "Try the demo": "示例图片",
   Replace: "更换",
   "Remove image": "移除图片",
   "Drop an image here": "将图片拖放到这里",
-  "PNG, JPEG, or WebP · up to 30 MB": "PNG、JPEG 或 WebP · 上限 30 MB",
   "Browse files": "浏览文件",
-  "Your image never leaves this browser.": "你的图片不会离开这个浏览器。",
-  "Your image never leaves this browser. Replacing it starts a fresh composition.":
-    "你的图片不会离开这个浏览器；更换图片会从全新构图开始。",
   "The image could not be loaded.": "无法加载图片。",
   "{name} loaded locally.": "已在本地加载 {name}。",
   "{name} loaded locally. Composition reset for the new image.":
@@ -747,8 +812,8 @@ const zhHans: Record<string, string> = {
   "Composition grid": "构图网格",
   "Desktop safe area": "桌面安全区域",
   "Menu bar": "菜单栏",
-  "Guide changes open the matching preview mode so the result is visible. They affect preview only unless “Export preview with guides” is enabled.":
-    "调整辅助线时会自动打开对应的预览模式，让你立即看到结果；除非启用“连同安全区域辅助线导出预览”，否则只影响预览。",
+  "Guides switch to the relevant preview. Only the safe-area outline can be included in a download.":
+    "调整辅助线时会自动打开对应的预览模式。只有安全区域虚线可选择一并导出。",
   "Opened {mode} preview so this guide change is visible.":
     "已打开“{mode}”预览，让这项辅助线更改立即可见。",
   "Preview mode": "预览模式",

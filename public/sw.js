@@ -1,12 +1,26 @@
 const CACHE_PREFIX = "wallpect-";
-const CACHE = `${CACHE_PREFIX}v4`;
-const SHELL = ["/", "/assets/sample-aurora-wallpaper.png"];
+// The build injects the hashed JS and CSS names so the very first reload can be offline.
+const assets = self.shellAssets ?? [];
+const CACHE = `${CACHE_PREFIX}v5-${assets.join("-")}`;
+const SHELL = [
+  "/",
+  "/wallpect.png",
+  "/assets/sample-aurora-wallpaper.png",
+  "/THIRD_PARTY_NOTICES.txt",
+  ...assets,
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      .then(async (cache) => {
+        const responses = await Promise.all(
+          SHELL.map((path) => (path === "/" ? fetch(path) : fetchAsset(path))),
+        );
+        if (!responses.every((response) => response.ok)) throw new Error("Incomplete app shell");
+        await Promise.all(responses.map((response, index) => cache.put(SHELL[index], response)));
+      })
       .then(() => self.skipWaiting()),
   );
 });
@@ -28,26 +42,37 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// An assets-only SPA host may serve index.html for an obsolete script or style.
+async function fetchAsset(request) {
+  const response = await fetch(request);
+  if (response.headers.get("content-type")?.startsWith("text/html")) {
+    return new Response(null, { status: 404 });
+  }
+  return response;
+}
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request).catch(
+        async () => (await caches.match("/", { cacheName: CACHE })) ?? Response.error(),
+      ),
+    );
+    return;
+  }
+  if (url.search || !SHELL.includes(url.pathname)) {
+    if (url.pathname.startsWith("/assets/")) event.respondWith(fetchAsset(event.request));
+    return;
+  }
+  // Match the same path-only request used by addAll, including on Vary: Origin hosts.
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, copy)));
-        }
-        return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(event.request);
-        if (cached) return cached;
-        if (event.request.mode === "navigate") {
-          const shell = await caches.match("/");
-          if (shell) return shell;
-        }
-        return Response.error();
-      }),
+    caches
+      .match(url.pathname, { cacheName: CACHE })
+      .then(
+        (response) =>
+          response ?? (url.pathname === "/" ? fetch(event.request) : fetchAsset(event.request)),
+      ),
   );
 });

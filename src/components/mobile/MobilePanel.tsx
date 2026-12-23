@@ -2,6 +2,7 @@ import { ChevronsDown, ChevronsUp, Download } from "lucide-react";
 import { useId } from "react";
 import { useEditor } from "../../state/editor-context";
 import { useI18n } from "../../i18n/i18n";
+import { CompositionAssistant } from "../editor-controls/CompositionAssistant";
 import { AdjustmentControls } from "../editor-controls/AdjustmentControls";
 import { DeviceSelector } from "../device-selector/DeviceSelector";
 import { ExportPanel } from "../export/ExportPanel";
@@ -36,11 +37,13 @@ export function MobilePanel({
       <header>
         <div className="mobile-panel-title">
           <h2 id={headingId}>{t(titles[mobileTab])}</h2>
-          <span>
-            {profile.model} · {orientedDevice.outputWidth} × {orientedDevice.outputHeight}
+          <span title={t(profile.model)}>
+            {orientedDevice.outputWidth} × {orientedDevice.outputHeight}
+            <b> · {t(profile.model)}</b>
           </span>
         </div>
         <div className="mobile-panel-actions">
+          {mobileTab === "adjust" && <CompositionAssistant />}
           <button
             type="button"
             className="panel-size-button compact-button"
